@@ -41,3 +41,32 @@ def load_config():
  try:return json.loads(CONFIG_PATH.read_text('utf-8')) if CONFIG_PATH.exists() else {}
  except Exception:return {}
 def save_config(config):CONFIG_PATH.write_text(json.dumps(config,indent=2),'utf-8')
+
+def init_productivity():
+ with connect() as c:
+  c.execute("CREATE TABLE IF NOT EXISTS workspaces(id INTEGER PRIMARY KEY,name TEXT UNIQUE,instructions TEXT DEFAULT '',default_provider TEXT DEFAULT '',default_model TEXT DEFAULT '')")
+  c.execute("INSERT OR IGNORE INTO workspaces(id,name) VALUES(1,'General')")
+  c.execute("CREATE TABLE IF NOT EXISTS prompts(id INTEGER PRIMARY KEY,title TEXT,category TEXT,body TEXT,favorite INTEGER DEFAULT 0)")
+  c.execute("CREATE TABLE IF NOT EXISTS knowledge(id INTEGER PRIMARY KEY,workspace_id INTEGER,name TEXT,content TEXT,created_at TEXT)")
+  c.execute("CREATE TABLE IF NOT EXISTS usage(id INTEGER PRIMARY KEY,provider TEXT,model TEXT,latency REAL,tokens INTEGER,created_at TEXT)")
+def workspaces():
+ with connect() as c:return [dict(x) for x in c.execute('SELECT * FROM workspaces ORDER BY name')]
+def save_workspace(name,instructions='',provider='',model=''):
+ with connect() as c:c.execute("INSERT INTO workspaces(name,instructions,default_provider,default_model) VALUES(?,?,?,?) ON CONFLICT(name) DO UPDATE SET instructions=excluded.instructions,default_provider=excluded.default_provider,default_model=excluded.default_model",(name,instructions,provider,model))
+def prompts(q=''):
+ with connect() as c:return [dict(x) for x in c.execute('SELECT * FROM prompts WHERE title LIKE ? OR body LIKE ? ORDER BY favorite DESC,title',(f'%{q}%',f'%{q}%'))]
+def save_prompt(title,category,body):
+ with connect() as c:c.execute('INSERT INTO prompts(title,category,body) VALUES(?,?,?)',(title,category,body))
+def add_knowledge(wid,name,content):
+ with connect() as c:c.execute('INSERT INTO knowledge(workspace_id,name,content,created_at) VALUES(?,?,?,?)',(wid,name,content,now()))
+def knowledge(wid):
+ with connect() as c:return [dict(x) for x in c.execute('SELECT id,name,length(content) size FROM knowledge WHERE workspace_id=?',(wid,))]
+def retrieve(wid,q):
+ words=[x.lower() for x in q.split() if len(x)>3][:10]
+ with connect() as c:docs=[dict(x) for x in c.execute('SELECT name,content FROM knowledge WHERE workspace_id=?',(wid,))]
+ ranked=sorted(((sum(d['content'].lower().count(w) for w in words),d) for d in docs),reverse=True,key=lambda x:x[0])
+ return '\n\n'.join(f"SOURCE {d['name']}:\n{d['content'][:12000]}" for score,d in ranked[:5] if score)
+def log_usage(provider,model,latency,chars):
+ with connect() as c:c.execute('INSERT INTO usage(provider,model,latency,tokens,created_at) VALUES(?,?,?,?,?)',(provider,model,latency,chars//4,now()))
+def usage():
+ with connect() as c:return [dict(x) for x in c.execute('SELECT provider,model,count(*) requests,sum(tokens) tokens,round(avg(latency),2) latency FROM usage GROUP BY provider,model')]

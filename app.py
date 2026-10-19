@@ -1,9 +1,9 @@
 from __future__ import annotations
-import json,keyring,streamlit as st
+import json,keyring,time,streamlit as st
 from attachments import build_user_content
 from providers import PROVIDER_PRESETS,ModelInfo,chat,discover_models
 from storage import *
-st.set_page_config(page_title='PeaBox AI Workbench v4',page_icon='🟣',layout='wide');init_db()
+st.set_page_config(page_title='PeaBox AI Workbench v5',page_icon='🟣',layout='wide');init_db();init_productivity()
 st.markdown('<style>.block-container{padding-top:1.4rem}.stChatMessage{border-radius:14px}.pb{padding:14px 18px;border:1px solid #30364d;border-radius:16px;background:linear-gradient(120deg,#171b26,#24163c)}</style>',unsafe_allow_html=True)
 if 'config' not in st.session_state:st.session_state.config=load_config()
 if 'conversation_id' not in st.session_state:
@@ -12,13 +12,13 @@ if 'models' not in st.session_state:st.session_state.models={}
 def pkey(p):return keyring.get_password('PeaBoxStreamlitLLM',p) or ''
 config=st.session_state.config;enabled=[p for p in PROVIDER_PRESETS if config.get('providers',{}).get(p,{}).get('enabled',True)]
 with st.sidebar:
- st.title('🟣 PeaBox AI');st.caption('LLM Workbench v4')
+ st.title('🟣 PeaBox AI');st.caption('LLM Workbench v5 · Productivity Build')
  if st.button('＋ New chat',type='primary',use_container_width=True):st.session_state.conversation_id=new_conversation();st.rerun()
  search=st.text_input('Search conversations',placeholder='Search...');archived=st.toggle('Show archived',False);cs=list_conversations(search,archived)
  for c in cs:
   icon='📌 ' if c.get('pinned') else ''
   if st.button(icon+c['title'][:32],key=f"c{c['id']}",use_container_width=True):st.session_state.conversation_id=c['id'];st.rerun()
- st.divider();st.page_link('pages/1_Settings.py',label='Settings & API Vault',icon='⚙️')
+ st.divider();st.page_link('pages/2_Workspaces.py',label='Projects & Workspaces',icon='📁');st.page_link('pages/3_Prompt_Library.py',label='Prompt Library',icon='📝');st.page_link('pages/4_Knowledge.py',label='Knowledge Base',icon='🧠');st.page_link('pages/6_Model_Compare.py',label='Model Compare',icon='🔀');st.page_link('pages/5_Usage.py',label='Usage Dashboard',icon='📊');st.page_link('pages/1_Settings.py',label='Settings & API Vault',icon='⚙️')
  st.caption('Provider credentials are managed on the dedicated Settings page.')
 if not enabled:st.error('No providers are enabled. Open Settings & API Vault.');st.stop()
 default=config.get('app',{}).get('default_provider',enabled[0]);provider=st.selectbox('Provider',enabled,index=enabled.index(default) if default in enabled else 0);cfg=config.setdefault('providers',{}).setdefault(provider,{});preset=PROVIDER_PRESETS[provider]
@@ -55,11 +55,13 @@ with chat_tab:
  prompt=st.chat_input('Ask, create, analyse or compare...',disabled=not bool(model_name))
  if prompt:
   try:
-   combined,images=build_user_content(prompt,uploaded,'vision' in caps);prior=[{'role':m['role'],'content':m['content']} for m in messages];sys=config.get('app',{}).get('system_prompt','')
+   started=time.perf_counter();combined,images=build_user_content(prompt,uploaded,'vision' in caps);prior=[{'role':m['role'],'content':m['content']} for m in messages];sys=config.get('app',{}).get('system_prompt','')
    outgoing=([{'role':'system','content':sys}] if sys else [])+prior+[{'role':'user','content':combined}];settings=dict(cfg);settings.update(use_defaults=use_defaults,reasoning=reasoning,temperature=temperature,top_p=top_p,top_k=int(top_k),repeat_penalty=repeat_penalty,num_ctx=int(num_ctx),max_tokens=int(max_tokens));add_message(st.session_state.conversation_id,'user',prompt)
    if not messages:update_conversation(st.session_state.conversation_id,title=prompt[:60].replace('\n',' '),provider=provider,model=model_name)
    with st.chat_message('assistant'):
     with st.spinner(f'Running {model_name}...'):answer,thinking=chat(provider,model_name,outgoing,images,settings,pkey(provider))
-    st.markdown(answer)
+    box=st.empty()
+    for i in range(24,len(answer)+24,24):box.markdown(answer[:i])
+    log_usage(provider,model_name,time.perf_counter()-started,len(combined)+len(answer))
    add_message(st.session_state.conversation_id,'assistant',answer,thinking);st.rerun()
   except Exception as e:st.error(f'Request failed: {e}')

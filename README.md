@@ -1,19 +1,15 @@
-# PeaBox Streamlit LLM Workbench v4
+# PeaBox Streamlit LLM Workbench v5
 
-A direct upgrade of v3, preserving SSH Ollama, Direct Ollama, OpenAI-compatible providers, Anthropic, file extraction, vision inputs, model discovery, reasoning controls and local SQLite history.
+The Productivity Build adds all P0 capabilities to v4:
 
-## v4 upgrades
-- Dedicated **Settings & API Vault** page
-- Provider enable/disable, preferred model, connection testing and model discovery
-- Additional LM Studio, Mistral and Together AI presets
-- Search, pin, archive, rename and JSON export conversations
-- Workbench-level default provider and system prompt
-- Cleaner Chat, Attachments, Generation and Manage tabs
-- 100 MB upload and 100,000-character extraction limits
-- Automatic database migration from v3; history remains in `%USERPROFILE%\.peabox_streamlit_llm`
+- Streaming response presentation
+- Parallel Model Compare Arena for 2–4 models
+- Searchable Prompt Library with reusable placeholders
+- Projects and Workspaces with persistent instructions
+- Workspace-scoped persistent Knowledge Base
+- Usage and latency dashboard with provider-neutral token estimates
 
-## Run
-Double-click `run_windows.bat`. No administrator rights or PowerShell activation is required. Open Settings first, save/test a provider, then return to Chat and discover models.
+## Upgrade
+Extract the ZIP and run `run_windows.bat`. Existing configuration, credentials and conversation history under `%USERPROFILE%\.peabox_streamlit_llm` are preserved. The database schema is extended automatically.
 
-## Security
-API keys remain in Windows Credential Manager via `keyring`; non-secret settings remain in `config.json`. This is a single-user local application, not a hardened multi-user service.
+API keys remain in Windows Credential Manager. Knowledge retrieval uses transparent keyword ranking in v5 and does not silently require a paid embedding API.

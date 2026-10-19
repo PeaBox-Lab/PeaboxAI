@@ -1,5 +1,4 @@
 # Changelog
-## 4.0.0
-- Settings and credentials removed from main chat interface.
-- Added provider management, defaults, search, pinning, archiving, renaming and export.
-- Preserved v3 database/config paths and added automatic schema migration.
+## 5.0.0
+- Implemented the complete P0 Productivity Build.
+- Preserved all v4 provider, file, vision, Settings/API Vault and conversation capabilities.
