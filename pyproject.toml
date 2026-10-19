@@ -1,6 +1,6 @@
 [project]
 name = "peabox-llm-workbench"
-version = "7.9.2"
+version = "7.9.3"
 requires-python = ">=3.11"
 [tool.pytest.ini_options]
 testpaths = ["tests"]

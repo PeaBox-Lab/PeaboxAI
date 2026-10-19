@@ -84,3 +84,6 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 
 ## v7.9.2: Retrieval & Structured Workflows
 - Completed the v7.9 line with optional semantic retrieval, hybrid fusion, validated/repairable structured output and versioned Artifacts.
+
+## v7.9.3: Stability & Navigation
+- Resolved Windows backup locking and startup initialisation failures, simplified navigation and substantially expanded option-level help.

@@ -65,3 +65,6 @@ This package now includes a full cumulative `CHANGELOG.md` covering v1 through v
 
 # v7.9.2 Retrieval & Structured Workflows
 This release adds real optional semantic embeddings, hybrid FTS5/vector retrieval, JSON Schema structured outputs with validation and bounded repair, and versioned Artifacts with unified diffs. See the current release documentation and Help Centre for setup and boundaries.
+
+# v7.9.3 Stability & Navigation
+This maintenance release fixes Windows backup file locking, removes fragile startup dependencies on historical init helpers, reorganizes the left menu into four collapsible groups and expands Help for each PeaBox option.

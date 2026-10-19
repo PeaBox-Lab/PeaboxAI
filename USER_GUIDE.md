@@ -35,3 +35,6 @@ Create or paste a JSON Schema, choose the model and repair limit, then generate.
 
 ## Artifact Versions
 Open an Artifact, edit it, add a change note and save a new version. Compare any two saved versions using the unified diff view.
+
+## Navigating v7.9.3
+Use the four sidebar groups: Work, Knowledge & Outputs, Evaluate & Operate, and Setup & Help. The Help Centre article `Menu and Option Guide` explains every destination. Always extract upgrades to a new folder to avoid mixing `app.py` and `storage.py` from different versions.

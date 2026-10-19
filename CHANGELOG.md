@@ -209,3 +209,10 @@ This cumulative changelog covers the known product evolution from v1 through v7.
 - Added Structured Output contracts, JSON extraction, JSON Schema validation and bounded repair.
 - Added persisted structured runs.
 - Added Artifact versions and unified diffs.
+
+## v7.9.3 - Stability & Navigation
+- Fixed WinError 32 during verified backup cleanup by explicitly closing SQLite connections and using retryable named temporary-file cleanup.
+- Replaced direct historical init calls with compatibility bootstrap plus formal migrations.
+- Redesigned the left menu into Work, Knowledge & Outputs, Evaluate & Operate, and Setup & Help groups.
+- Disabled duplicate automatic Streamlit page navigation.
+- Added detailed menu and targeted troubleshooting Help articles.

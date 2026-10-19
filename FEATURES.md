@@ -20,3 +20,6 @@ Local-only provider blocking, sensitive-context warnings, attachment registry an
 
 ## v7.9.2 features
 Optional Ollama/OpenAI-compatible embeddings, semantic and hybrid Knowledge retrieval, Structured Output Contracts with JSON Schema validation/repair, and Artifact version history/diffs.
+
+## v7.9.3 stability and usability
+Windows-safe verified backups, compatibility startup bootstrap, grouped left navigation and detailed searchable Help for every major menu option.

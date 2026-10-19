@@ -14,3 +14,6 @@
 13. [Semantic and Hybrid Retrieval](13_SEMANTIC_RETRIEVAL.md)
 14. [Structured Output](14_STRUCTURED_OUTPUT.md)
 15. [Artifact Versions and Diff](15_ARTIFACT_VERSIONS.md)
+16. [Menu and Option Guide](16_MENU_AND_OPTION_GUIDE.md)
+17. [Fixing WinError 32 During Backup](17_BACKUP_WINERROR32.md)
+18. [Startup Initialisation Errors](18_STARTUP_INIT_ERRORS.md)

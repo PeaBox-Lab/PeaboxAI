@@ -7,13 +7,14 @@ from knowledge_v77 import search as fts_search,rebuild_workspace
 from knowledge_hybrid import retrieve as hybrid_retrieve
 from context_v79 import ContextPart,budget,knowledge_pack,citation_issues,trim_history
 from providers import PROVIDER_PRESETS, ModelInfo, chat, stream_chat, stream_chat_events, discover_models
+from bootstrap import initialise_database
 from storage import (
     add_message, delete_conversation, init_db, list_conversations, load_config,
     load_messages, new_conversation, update_conversation, init_v7, rows, run
 )
 
-st.set_page_config(page_title="PeaBox AI Workbench v7.9.2", page_icon="🟣", layout="wide")
-init_db(); init_v7(); init_v74(); init_v75(); init_v76(); migrate()
+st.set_page_config(page_title="PeaBox AI Workbench v7.9.3", page_icon="🟣", layout="wide")
+BOOTSTRAP_STATUS=initialise_database()
 
 if "config" not in st.session_state: st.session_state.config = load_config()
 if "models" not in st.session_state: st.session_state.models = {}
@@ -57,7 +58,7 @@ prompts = rows("SELECT * FROM prompts ORDER BY favorite DESC,title")
 
 with st.sidebar:
     st.title("🟣 PeaBox AI")
-    st.caption("v7.9.2 · Retrieval & Structured Workflows")
+    st.caption("v7.9.3 · Stability & Navigation")
     if st.button("＋ New chat", type="primary", use_container_width=True):
         st.session_state.conversation_id = new_conversation(); st.rerun()
     search = st.text_input("Search conversations")
@@ -68,21 +69,28 @@ with st.sidebar:
         if st.button(conv["title"][:34], key=f"conv-{conv['id']}", use_container_width=True):
             st.session_state.conversation_id = conv["id"]; st.rerun()
     st.divider()
-    st.page_link("pages/1_Settings.py", label="Settings & API Vault", icon="⚙️")
-    st.page_link("pages/2_Productivity.py", label="Productivity Center", icon="🚀")
-    st.page_link("pages/3_Model_Compare.py", label="Model Compare", icon="🔀")
-    st.page_link("pages/4_Advanced.py", label="Advanced Center", icon="🧰")
-    st.page_link("pages/5_Research.py", label="Research Mode", icon="🔬")
-    st.page_link("pages/6_Usage.py", label="Usage & Performance", icon="📊")
-    st.page_link("pages/7_Model_Lab.py", label="Model Lab", icon="🧪")
-    st.page_link("pages/8_Reliability.py", label="Reliability & Recovery", icon="🩺")
-    st.page_link("pages/9_Routing.py", label="Resilient Routing", icon="🛣️")
-    st.page_link("pages/10_Context_Knowledge.py", label="Context & Knowledge", icon="🧠")
-    st.page_link("pages/12_Conversation_Memory.py", label="Conversation Memory", icon="🗜️")
-    st.page_link("pages/13_Structured_Output.py", label="Structured Output", icon="🧩")
-    st.page_link("pages/14_Artifact_Versions.py", label="Artifact Versions", icon="📄")
-    st.page_link("pages/15_Semantic_Knowledge.py", label="Semantic Knowledge", icon="🔎")
-    st.page_link("pages/11_Help.py", label="Help Centre", icon="❓")
+    st.caption("NAVIGATION")
+    with st.expander("💬 Work",expanded=True):
+        st.page_link("app.py",label="Chat",icon="💬")
+        st.page_link("pages/2_Productivity.py",label="Workspaces & Prompts",icon="🚀")
+        st.page_link("pages/5_Research.py",label="Research",icon="🔬")
+        st.page_link("pages/3_Model_Compare.py",label="Compare Models",icon="🔀")
+    with st.expander("🧠 Knowledge & Outputs"):
+        st.page_link("pages/10_Context_Knowledge.py",label="Context & Knowledge",icon="🧠")
+        st.page_link("pages/15_Semantic_Knowledge.py",label="Semantic Knowledge",icon="🔎")
+        st.page_link("pages/13_Structured_Output.py",label="Structured Output",icon="🧩")
+        st.page_link("pages/14_Artifact_Versions.py",label="Artifact Versions",icon="📄")
+        st.page_link("pages/12_Conversation_Memory.py",label="Conversation Memory",icon="🗜️")
+    with st.expander("📊 Evaluate & Operate"):
+        st.page_link("pages/6_Usage.py",label="Usage & Performance",icon="📊")
+        st.page_link("pages/7_Model_Lab.py",label="Model Lab",icon="🧪")
+        st.page_link("pages/9_Routing.py",label="Resilient Routing",icon="🛣️")
+        st.page_link("pages/8_Reliability.py",label="Reliability & Recovery",icon="🩺")
+        st.page_link("pages/4_Advanced.py",label="Advanced Tools",icon="🧰")
+    with st.expander("⚙️ Setup & Help"):
+        st.page_link("pages/1_Settings.py",label="Settings & API Vault",icon="⚙️")
+        st.page_link("pages/11_Help.py",label="Help Centre",icon="❓")
+
 
 st.title("PeaBox AI Workbench")
 st.caption("Workspace → Prompt → Knowledge → Model → Usage → Artifact")
