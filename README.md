@@ -1,15 +1,18 @@
-# PeaBox Streamlit LLM Workbench v5
+# PeaBox Streamlit LLM Workbench v6 · Productivity Build
 
-The Productivity Build adds all P0 capabilities to v4:
+This release completes the eight-part Productivity Build:
 
-- Streaming response presentation
-- Parallel Model Compare Arena for 2–4 models
-- Searchable Prompt Library with reusable placeholders
-- Projects and Workspaces with persistent instructions
-- Workspace-scoped persistent Knowledge Base
-- Usage and latency dashboard with provider-neutral token estimates
+1. Model Compare: parallel 2–4 model arena.
+2. Streaming responses: Streamlit `st.write_stream` presentation.
+3. Projects / Workspaces: persistent project contexts.
+4. Persistent Knowledge Base: reusable workspace documents.
+5. Prompt Library: searchable reusable prompt templates.
+6. Research Mode: Tavily live search + LLM synthesis + source-linked Markdown report and history.
+7. Usage & Cost Dashboard: request, estimated-token, latency and tracked-cost reporting. Cost remains zero unless actual cost data is available.
+8. Artifacts + response actions: save assistant outputs as persistent artifacts and download responses.
 
 ## Upgrade
-Extract the ZIP and run `run_windows.bat`. Existing configuration, credentials and conversation history under `%USERPROFILE%\.peabox_streamlit_llm` are preserved. The database schema is extended automatically.
+Extract the ZIP and run `run_windows.bat`. Existing `%USERPROFILE%\.peabox_streamlit_llm` data is reused. New SQLite tables/columns are created automatically. API keys remain in Windows Credential Manager.
 
-API keys remain in Windows Credential Manager. Knowledge retrieval uses transparent keyword ranking in v5 and does not silently require a paid embedding API.
+## Research Mode
+Open Settings and save a Tavily API key under Research API. Research Mode searches Tavily, passes the returned source set to the selected PeaBox model, and asks the model for inline numbered source citations.

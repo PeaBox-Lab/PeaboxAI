@@ -1,4 +1,7 @@
 # Changelog
-## 5.0.0
-- Implemented the complete P0 Productivity Build.
-- Preserved all v4 provider, file, vision, Settings/API Vault and conversation capabilities.
+## 6.0.0 Productivity Build
+- Completed all eight Productivity Build pillars.
+- Added Research Mode, research history and Tavily credential storage.
+- Added persistent Artifacts and response save/download actions.
+- Expanded Usage into Usage & Cost without fabricating provider prices.
+- Switched response presentation to Streamlit st.write_stream.

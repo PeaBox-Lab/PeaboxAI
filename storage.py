@@ -70,3 +70,25 @@ def log_usage(provider,model,latency,chars):
  with connect() as c:c.execute('INSERT INTO usage(provider,model,latency,tokens,created_at) VALUES(?,?,?,?,?)',(provider,model,latency,chars//4,now()))
 def usage():
  with connect() as c:return [dict(x) for x in c.execute('SELECT provider,model,count(*) requests,sum(tokens) tokens,round(avg(latency),2) latency FROM usage GROUP BY provider,model')]
+
+def init_productivity_plus():
+ with connect() as c:
+  c.execute("CREATE TABLE IF NOT EXISTS artifacts(id INTEGER PRIMARY KEY,conversation_id INTEGER,title TEXT,kind TEXT,content TEXT,created_at TEXT)")
+  c.execute("CREATE TABLE IF NOT EXISTS research_runs(id INTEGER PRIMARY KEY,query TEXT,provider TEXT,model TEXT,report TEXT,sources_json TEXT,created_at TEXT)")
+  cols={x['name'] for x in c.execute('PRAGMA table_info(usage)')}
+  if 'cost' not in cols:c.execute('ALTER TABLE usage ADD COLUMN cost REAL DEFAULT 0')
+def save_artifact(cid,title,kind,content):
+ with connect() as c:c.execute('INSERT INTO artifacts(conversation_id,title,kind,content,created_at) VALUES(?,?,?,?,?)',(cid,title,kind,content,now()))
+def artifacts(cid=None):
+ with connect() as c:
+  q='SELECT * FROM artifacts';a=()
+  if cid:q+=' WHERE conversation_id=?';a=(cid,)
+  return [dict(x) for x in c.execute(q+' ORDER BY id DESC',a)]
+def delete_artifact(aid):
+ with connect() as c:c.execute('DELETE FROM artifacts WHERE id=?',(aid,))
+def save_research(query,provider,model,report,sources_json):
+ with connect() as c:c.execute('INSERT INTO research_runs(query,provider,model,report,sources_json,created_at) VALUES(?,?,?,?,?,?)',(query,provider,model,report,sources_json,now()))
+def research_runs():
+ with connect() as c:return [dict(x) for x in c.execute('SELECT * FROM research_runs ORDER BY id DESC')]
+def usage_detailed():
+ with connect() as c:return [dict(x) for x in c.execute('SELECT provider,model,count(*) requests,sum(tokens) tokens,round(avg(latency),2) latency,round(sum(coalesce(cost,0)),6) cost FROM usage GROUP BY provider,model ORDER BY requests DESC')]

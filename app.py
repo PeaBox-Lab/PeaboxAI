@@ -3,7 +3,7 @@ import json,keyring,time,streamlit as st
 from attachments import build_user_content
 from providers import PROVIDER_PRESETS,ModelInfo,chat,discover_models
 from storage import *
-st.set_page_config(page_title='PeaBox AI Workbench v5',page_icon='🟣',layout='wide');init_db();init_productivity()
+st.set_page_config(page_title='PeaBox AI Workbench v6',page_icon='🟣',layout='wide');init_db();init_productivity();init_productivity_plus()
 st.markdown('<style>.block-container{padding-top:1.4rem}.stChatMessage{border-radius:14px}.pb{padding:14px 18px;border:1px solid #30364d;border-radius:16px;background:linear-gradient(120deg,#171b26,#24163c)}</style>',unsafe_allow_html=True)
 if 'config' not in st.session_state:st.session_state.config=load_config()
 if 'conversation_id' not in st.session_state:
@@ -12,13 +12,13 @@ if 'models' not in st.session_state:st.session_state.models={}
 def pkey(p):return keyring.get_password('PeaBoxStreamlitLLM',p) or ''
 config=st.session_state.config;enabled=[p for p in PROVIDER_PRESETS if config.get('providers',{}).get(p,{}).get('enabled',True)]
 with st.sidebar:
- st.title('🟣 PeaBox AI');st.caption('LLM Workbench v5 · Productivity Build')
+ st.title('🟣 PeaBox AI');st.caption('LLM Workbench v6 · Productivity Build')
  if st.button('＋ New chat',type='primary',use_container_width=True):st.session_state.conversation_id=new_conversation();st.rerun()
  search=st.text_input('Search conversations',placeholder='Search...');archived=st.toggle('Show archived',False);cs=list_conversations(search,archived)
  for c in cs:
   icon='📌 ' if c.get('pinned') else ''
   if st.button(icon+c['title'][:32],key=f"c{c['id']}",use_container_width=True):st.session_state.conversation_id=c['id'];st.rerun()
- st.divider();st.page_link('pages/2_Workspaces.py',label='Projects & Workspaces',icon='📁');st.page_link('pages/3_Prompt_Library.py',label='Prompt Library',icon='📝');st.page_link('pages/4_Knowledge.py',label='Knowledge Base',icon='🧠');st.page_link('pages/6_Model_Compare.py',label='Model Compare',icon='🔀');st.page_link('pages/5_Usage.py',label='Usage Dashboard',icon='📊');st.page_link('pages/1_Settings.py',label='Settings & API Vault',icon='⚙️')
+ st.divider();st.page_link('pages/2_Workspaces.py',label='Projects & Workspaces',icon='📁');st.page_link('pages/3_Prompt_Library.py',label='Prompt Library',icon='📝');st.page_link('pages/4_Knowledge.py',label='Knowledge Base',icon='🧠');st.page_link('pages/6_Model_Compare.py',label='Model Compare',icon='🔀');st.page_link('pages/7_Research.py',label='Research Mode',icon='🔬');st.page_link('pages/5_Usage.py',label='Usage & Cost',icon='📊');st.page_link('pages/8_Artifacts.py',label='Artifacts',icon='📄');st.page_link('pages/1_Settings.py',label='Settings & API Vault',icon='⚙️')
  st.caption('Provider credentials are managed on the dedicated Settings page.')
 if not enabled:st.error('No providers are enabled. Open Settings & API Vault.');st.stop()
 default=config.get('app',{}).get('default_provider',enabled[0]);provider=st.selectbox('Provider',enabled,index=enabled.index(default) if default in enabled else 0);cfg=config.setdefault('providers',{}).setdefault(provider,{});preset=PROVIDER_PRESETS[provider]
@@ -49,7 +49,12 @@ with manage_tab:
 with chat_tab:
  messages=load_messages(st.session_state.conversation_id)
  for item in messages:
-  with st.chat_message(item['role']):st.markdown(item['content']);
+  with st.chat_message(item['role']):
+   st.markdown(item['content'])
+   if item['role']=='assistant':
+    a1,a2=st.columns(2)
+    if a1.button('📄 Save artifact',key='art'+item['created_at']):save_artifact(st.session_state.conversation_id,'Assistant response','markdown',item['content']);st.toast('Saved to Artifacts')
+    a2.download_button('⬇ Download',item['content'],file_name='peabox-response.md',key='dl'+item['created_at'])
   if item.get('thinking') and config.get('app',{}).get('show_thinking',True):
    with st.expander('Thinking trace'):st.text(item['thinking'])
  prompt=st.chat_input('Ask, create, analyse or compare...',disabled=not bool(model_name))
@@ -60,8 +65,9 @@ with chat_tab:
    if not messages:update_conversation(st.session_state.conversation_id,title=prompt[:60].replace('\n',' '),provider=provider,model=model_name)
    with st.chat_message('assistant'):
     with st.spinner(f'Running {model_name}...'):answer,thinking=chat(provider,model_name,outgoing,images,settings,pkey(provider))
-    box=st.empty()
-    for i in range(24,len(answer)+24,24):box.markdown(answer[:i])
+    def chunks():
+     for i in range(0,len(answer),24):yield answer[i:i+24]
+    st.write_stream(chunks())
     log_usage(provider,model_name,time.perf_counter()-started,len(combined)+len(answer))
    add_message(st.session_state.conversation_id,'assistant',answer,thinking);st.rerun()
   except Exception as e:st.error(f'Request failed: {e}')

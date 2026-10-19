@@ -2,7 +2,8 @@ import keyring,streamlit as st
 from providers import PROVIDER_PRESETS,discover_models
 from storage import load_config,save_config,APP_DIR
 st.set_page_config(page_title='Settings | PeaBox AI',page_icon='⚙️',layout='wide')
-st.title('Settings & API Vault');st.caption('Connections are configured here, away from the chat workspace. API keys remain in Windows Credential Manager.')
+st.title('Settings & API Vault')
+if 'research_key' not in st.session_state: st.session_state.research_key='' ;st.caption('Connections are configured here, away from the chat workspace. API keys remain in Windows Credential Manager.')
 config=load_config();providers=config.setdefault('providers',{})
 def getkey(p):return keyring.get_password('PeaBoxStreamlitLLM',p) or ''
 def savekey(p,v):
@@ -33,3 +34,11 @@ with t2:
  if st.button('Save workbench defaults'):save_config(config);st.success('Defaults saved.')
 with t3:
  st.code(str(APP_DIR));st.markdown('- Conversation history: `workbench.db`\n- Non-secret configuration: `config.json`\n- API keys: Windows Credential Manager via `keyring`\n\nCloud prompts and attachments leave this computer. SSH Ollama keeps port 11434 private.')
+
+st.divider()
+st.subheader('Research API')
+st.caption('Tavily powers Research Mode web retrieval. The key is stored in Windows Credential Manager.')
+rkey=st.text_input('Tavily API key',type='password',placeholder='Leave blank to retain saved key')
+if st.button('Save Research API key'):
+ if rkey:keyring.set_password('PeaBoxStreamlitLLM','Tavily',rkey)
+ st.success('Research API key saved.')
