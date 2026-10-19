@@ -120,3 +120,87 @@ def rows(sql,args=()):
  with connect() as c:return [dict(x) for x in c.execute(sql,args)]
 def run(sql,args=()):
  with connect() as c:c.execute(sql,args)
+
+def init_v72():
+ with connect() as c:
+  c.execute("""CREATE TABLE IF NOT EXISTS research_runs_v72(
+   id INTEGER PRIMARY KEY AUTOINCREMENT, workspace_id INTEGER, question TEXT NOT NULL,
+   provider TEXT, model TEXT, search_options TEXT, sources_json TEXT NOT NULL,
+   report TEXT NOT NULL, citations_json TEXT, created_at TEXT NOT NULL)""")
+def save_research_v72(workspace_id,question,provider,model,options,sources,report,citations):
+ import json
+ with connect() as c:c.execute('INSERT INTO research_runs_v72(workspace_id,question,provider,model,search_options,sources_json,report,citations_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)',(workspace_id,question,provider,model,json.dumps(options),json.dumps(sources),report,json.dumps(citations),now()))
+def list_research_v72():
+ with connect() as c:return [dict(x) for x in c.execute('SELECT * FROM research_runs_v72 ORDER BY id DESC')]
+
+def init_v74():
+ with connect() as c:
+  c.execute("""CREATE TABLE IF NOT EXISTS stream_metrics(
+   id INTEGER PRIMARY KEY AUTOINCREMENT, provider TEXT, model TEXT,
+   time_to_first_token REAL, total_seconds REAL, estimated_output_tokens INTEGER,
+   estimated_tokens_per_second REAL, stopped INTEGER DEFAULT 0, created_at TEXT NOT NULL)""")
+
+def init_v75():
+ with connect() as c:
+  c.execute("""CREATE TABLE IF NOT EXISTS request_metrics_v75(
+   id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_id INTEGER, workspace_id INTEGER,
+   provider TEXT, model TEXT, status TEXT NOT NULL, input_tokens INTEGER, output_tokens INTEGER,
+   total_tokens INTEGER, token_source TEXT, estimated INTEGER DEFAULT 1, cost REAL,
+   currency TEXT DEFAULT 'USD', cost_source TEXT, time_to_first_token REAL, total_seconds REAL,
+   tokens_per_second REAL, finish_reason TEXT, error_type TEXT, error_message TEXT,
+   created_at TEXT NOT NULL)""")
+def log_request_v75(**m):
+ cols=['conversation_id','workspace_id','provider','model','status','input_tokens','output_tokens','total_tokens','token_source','estimated','cost','currency','cost_source','time_to_first_token','total_seconds','tokens_per_second','finish_reason','error_type','error_message','created_at']
+ vals=[m.get(x) for x in cols]
+ with connect() as c:c.execute('INSERT INTO request_metrics_v75('+','.join(cols)+') VALUES('+','.join('?' for _ in cols)+')',vals)
+def request_metrics_v75(limit=500):
+ with connect() as c:return [dict(x) for x in c.execute('SELECT * FROM request_metrics_v75 ORDER BY id DESC LIMIT ?',(limit,))]
+
+def init_v76():
+ with connect() as c:
+  c.execute("""CREATE TABLE IF NOT EXISTS benchmark_suites_v76(
+   id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT UNIQUE NOT NULL,description TEXT DEFAULT '',created_at TEXT NOT NULL)""")
+  c.execute("""CREATE TABLE IF NOT EXISTS benchmark_cases_v76(
+   id INTEGER PRIMARY KEY AUTOINCREMENT,suite_id INTEGER NOT NULL,name TEXT NOT NULL,prompt TEXT NOT NULL,
+   check_type TEXT DEFAULT 'none',check_config TEXT DEFAULT '{}',created_at TEXT NOT NULL,
+   FOREIGN KEY(suite_id) REFERENCES benchmark_suites_v76(id) ON DELETE CASCADE)""")
+  c.execute("""CREATE TABLE IF NOT EXISTS benchmark_runs_v76(
+   id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,suite_id INTEGER NOT NULL,repeats INTEGER NOT NULL,
+   started_at TEXT NOT NULL,completed_at TEXT,status TEXT NOT NULL)""")
+  c.execute("""CREATE TABLE IF NOT EXISTS benchmark_results_v76(
+   id INTEGER PRIMARY KEY AUTOINCREMENT,run_id INTEGER NOT NULL,case_id INTEGER NOT NULL,provider TEXT NOT NULL,model TEXT NOT NULL,
+   repeat_no INTEGER NOT NULL,status TEXT NOT NULL,response TEXT DEFAULT '',latency REAL,time_to_first_token REAL,
+   output_tokens INTEGER,tokens_per_second REAL,check_passed INTEGER,check_detail TEXT DEFAULT '',human_score INTEGER DEFAULT 0,
+   error_message TEXT DEFAULT '',created_at TEXT NOT NULL)""")
+  c.execute("INSERT OR IGNORE INTO benchmark_suites_v76(name,description,created_at) VALUES('Core Reliability','General instruction following and structured-output checks',?)",(now(),))
+  sid=c.execute("SELECT id FROM benchmark_suites_v76 WHERE name='Core Reliability'").fetchone()[0]
+  if not c.execute('SELECT 1 FROM benchmark_cases_v76 WHERE suite_id=?',(sid,)).fetchone():
+   cases=[('Concise Summary','Summarise why reproducible benchmarks matter for comparing language models in exactly three bullet points.','contains','{"values":["benchmark","model"]}'),('Strict JSON','Return only JSON with keys title, priority, and risks. title must be a string, priority one of low/medium/high, and risks an array of strings. Use this scenario: a production database migration has no tested rollback plan.','json_schema','{"type":"object","properties":{"title":{"type":"string"},"priority":{"type":"string","enum":["low","medium","high"]},"risks":{"type":"array","items":{"type":"string"}}},"required":["title","priority","risks"],"additionalProperties":false}'),('Instruction Following','Answer with exactly the word PEABOX and nothing else.','exact','{"value":"PEABOX"}')]
+   for n,p,ct,cc in cases:c.execute('INSERT INTO benchmark_cases_v76(suite_id,name,prompt,check_type,check_config,created_at) VALUES(?,?,?,?,?,?)',(sid,n,p,ct,cc,now()))
+def benchmark_suites_v76():
+ with connect() as c:return [dict(x) for x in c.execute('SELECT * FROM benchmark_suites_v76 ORDER BY name')]
+def benchmark_cases_v76(sid):
+ with connect() as c:return [dict(x) for x in c.execute('SELECT * FROM benchmark_cases_v76 WHERE suite_id=? ORDER BY id',(sid,))]
+def create_benchmark_run_v76(name,sid,repeats):
+ with connect() as c:return c.execute('INSERT INTO benchmark_runs_v76(name,suite_id,repeats,started_at,status) VALUES(?,?,?,?,?)',(name,sid,repeats,now(),'running')).lastrowid
+def finish_benchmark_run_v76(rid,status='completed'):
+ with connect() as c:c.execute('UPDATE benchmark_runs_v76 SET status=?,completed_at=? WHERE id=?',(status,now(),rid))
+def add_benchmark_result_v76(**m):
+ cols=['run_id','case_id','provider','model','repeat_no','status','response','latency','time_to_first_token','output_tokens','tokens_per_second','check_passed','check_detail','human_score','error_message','created_at'];vals=[m.get(x) for x in cols]
+ with connect() as c:c.execute('INSERT INTO benchmark_results_v76('+','.join(cols)+') VALUES('+','.join('?' for _ in cols)+')',vals)
+def benchmark_results_v76(rid=None):
+ with connect() as c:
+  if rid:return [dict(x) for x in c.execute('SELECT r.*,c.name case_name FROM benchmark_results_v76 r JOIN benchmark_cases_v76 c ON c.id=r.case_id WHERE run_id=? ORDER BY r.id',(rid,))]
+  return [dict(x) for x in c.execute('SELECT r.*,c.name case_name FROM benchmark_results_v76 r JOIN benchmark_cases_v76 c ON c.id=r.case_id ORDER BY r.id DESC LIMIT 1000')]
+def benchmark_runs_v76():
+ with connect() as c:return [dict(x) for x in c.execute('SELECT r.*,s.name suite_name FROM benchmark_runs_v76 r JOIN benchmark_suites_v76 s ON s.id=r.suite_id ORDER BY r.id DESC')]
+def save_benchmark_suite_v76(name,description,cases):
+ import json
+ with connect() as c:
+  cur=c.execute('INSERT INTO benchmark_suites_v76(name,description,created_at) VALUES(?,?,?)',(name,description,now()));sid=cur.lastrowid
+  for case in cases:c.execute('INSERT INTO benchmark_cases_v76(suite_id,name,prompt,check_type,check_config,created_at) VALUES(?,?,?,?,?,?)',(sid,case['name'],case['prompt'],case.get('check_type','none'),json.dumps(case.get('check_config',{})),now()))
+ return sid
+
+# Shared timestamp helper for migrations and post-v7 modules.
+def now():
+    return datetime.now().isoformat(timespec="seconds")

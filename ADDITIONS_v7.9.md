@@ -1,0 +1,11 @@
+# Additions in v7.9
+- Model context profiles and reserved-output budget.
+- Context status: Safe, Warning, Critical.
+- Request-history trimming at critical usage.
+- Stable [K1] Knowledge evidence identifiers.
+- Workspace retrieval settings and Top K.
+- Keyword, FTS5 and hybrid retrieval selections.
+- Retrieval evaluation records.
+- Privacy modes: standard, local-only, sensitive.
+- Context & Knowledge page.
+- Full README, Features, User Guide and Markdown Help Centre.

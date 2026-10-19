@@ -1,0 +1,60 @@
+from __future__ import annotations
+import hashlib,json,logging,sqlite3,tempfile,zipfile
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
+from storage import APP_DIR,DB_PATH,CONFIG_PATH,connect,now
+VERSION='7.7.0'
+MIGRATIONS=Path(__file__).parent/'migrations';LOG_DIR=APP_DIR/'logs';LOG_DIR.mkdir(exist_ok=True)
+def logger():
+ l=logging.getLogger('peabox')
+ if not l.handlers:
+  h=RotatingFileHandler(LOG_DIR/'peabox.log',maxBytes=2_000_000,backupCount=5,encoding='utf-8');h.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'));l.addHandler(h);l.setLevel(logging.INFO)
+ return l
+def migrate():
+ with connect() as c:
+  c.execute('CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY,name TEXT NOT NULL,applied_at TEXT NOT NULL)')
+  applied={r[0] for r in c.execute('SELECT version FROM schema_migrations')}
+  for path in sorted(MIGRATIONS.glob('*.sql')):
+   v=int(path.name.split('_',1)[0])
+   if v in applied:continue
+   c.executescript(path.read_text('utf-8'));c.execute('INSERT INTO schema_migrations VALUES(?,?,?)',(v,path.name,now()));logger().info('migration_applied version=%s name=%s',v,path.name)
+def schema_version():
+ with connect() as c:
+  r=c.execute('SELECT max(version) FROM schema_migrations').fetchone();return r[0] or 0
+def db_integrity(path=DB_PATH):
+ with sqlite3.connect(path) as c:return c.execute('PRAGMA integrity_check').fetchone()[0]
+def sha256(path):
+ h=hashlib.sha256()
+ with open(path,'rb') as f:
+  for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
+ return h.hexdigest()
+def create_backup(target):
+ target=Path(target)
+ with tempfile.TemporaryDirectory() as td:
+  snap=Path(td)/'workbench.db'
+  with sqlite3.connect(DB_PATH) as src,sqlite3.connect(snap) as dest:src.backup(dest)
+  if db_integrity(snap)!='ok':raise RuntimeError('Snapshot integrity check failed')
+  manifest={'peabox_version':VERSION,'schema_version':schema_version(),'created_at':now(),'database_sha256':sha256(snap),'files':['workbench.db']+(['config.json'] if CONFIG_PATH.exists() else [])}
+  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as z:
+   z.write(snap,'workbench.db')
+   if CONFIG_PATH.exists():z.write(CONFIG_PATH,'config.json')
+   z.writestr('manifest.json',json.dumps(manifest,indent=2))
+ return manifest
+def validate_backup(raw):
+ with tempfile.TemporaryDirectory() as td:
+  zpath=Path(td)/'b.zip';zpath.write_bytes(raw)
+  with zipfile.ZipFile(zpath) as z:
+   names=set(z.namelist());allowed={'workbench.db','config.json','manifest.json'}
+   if not names<=allowed or not {'workbench.db','manifest.json'}<=names:raise ValueError('Unexpected or missing backup members')
+   manifest=json.loads(z.read('manifest.json'));db=Path(td)/'workbench.db';db.write_bytes(z.read('workbench.db'))
+   if sha256(db)!=manifest.get('database_sha256'):raise ValueError('Database checksum mismatch')
+   if db_integrity(db)!='ok':raise ValueError('Database integrity check failed')
+   return manifest
+def restore_backup(raw):
+ validate_backup(raw);pre=APP_DIR/'pre_restore_backup.zip';create_backup(pre)
+ with tempfile.TemporaryDirectory() as td:
+  zpath=Path(td)/'b.zip';zpath.write_bytes(raw)
+  with zipfile.ZipFile(zpath) as z:
+   DB_PATH.write_bytes(z.read('workbench.db'))
+   if 'config.json' in z.namelist():CONFIG_PATH.write_bytes(z.read('config.json'))
+ logger().warning('backup_restored pre_restore=%s',pre);return pre

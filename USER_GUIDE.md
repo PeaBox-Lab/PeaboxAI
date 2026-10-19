@@ -1,0 +1,37 @@
+# PeaBox AI Workbench v7.9 User Guide
+
+## Start
+Run `run_windows.bat`, open Settings & API Vault, configure a provider, test it, then return to Chat and discover models.
+
+## Create a Workspace
+Open Productivity Center, create a Workspace, add persistent instructions, then select it in Chat.
+
+## Add Knowledge
+Upload documents in Productivity Center. Open Context & Knowledge, rebuild the FTS5 index, choose Keyword, FTS5 or Hybrid, and test retrieval.
+
+## Manage context
+Open Context & Knowledge > Context Calculator. Enter the model context window and output reserve. Safe is below 70%, Warning is 70-89%, Critical is 90% or higher. In Chat, critical history is trimmed from the request view while the original SQLite conversation remains stored.
+
+## Read Knowledge citations
+Knowledge supplied to the model is labelled [K1], [K2], etc. These IDs identify the retrieved source and chunk, not a public web citation.
+
+## Research
+Choose Tavily, Brave, SearXNG or Manual/Knowledge. Select the synthesis model, run research, check citations, and export Markdown, DOCX or source JSON.
+
+## Model Lab
+Select a suite and 1-4 models, set repeats, run, then compare median latency, TTFT, throughput and explicit test pass rates.
+
+## Reliability
+Use Reliability & Recovery to create a verified backup before upgrades. Use Resilient Routing only when opt-in retry/fallback behaviour is wanted.
+
+## v7.9.1 privacy and attachments
+Set a Workspace to Local-only to block cloud/external providers. Sensitive mode warns before transmission. In Context, add files, include/exclude each one, preview text, remove it, or promote it to Workspace Knowledge. Use Conversation Memory to summarise older turns while retaining the original conversation.
+
+## Semantic Knowledge
+Choose Ollama or OpenAI-compatible embeddings, enter a real embedding model, build the index and compare Semantic and Hybrid results. No vector results are simulated when embeddings are not configured.
+
+## Structured Output
+Create or paste a JSON Schema, choose the model and repair limit, then generate. PeaBox extracts JSON, validates it and optionally asks the model to repair invalid output.
+
+## Artifact Versions
+Open an Artifact, edit it, add a change note and save a new version. Compare any two saved versions using the unified diff view.

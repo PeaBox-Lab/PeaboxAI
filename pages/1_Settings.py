@@ -16,3 +16,9 @@ if st.button('Test and discover'):
  except Exception as e:st.error(str(e))
 st.divider();rk=st.text_input('Tavily research API key',type='password')
 if st.button('Save research key') and rk:keyring.set_password('PeaBoxStreamlitLLM','Tavily',rk);st.success('Research key saved.')
+st.divider();st.subheader('Alternative Research Providers')
+brave=st.text_input('Brave Search API key',type='password',placeholder='Leave blank to retain saved key')
+searxng=st.text_input('SearXNG base URL',value=cfg.setdefault('research',{}).get('searxng_url',''),placeholder='Your SearXNG instance URL')
+if st.button('Save alternative research providers'):
+ if brave:keyring.set_password('PeaBoxStreamlitLLM','Brave',brave)
+ cfg['research']['searxng_url']=searxng.strip();save_config(cfg);st.success('Research provider settings saved.')

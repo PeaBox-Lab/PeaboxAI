@@ -145,3 +145,133 @@ def chat(provider, model, messages, images, settings, api_key=""):
         kwargs["reasoning_effort"] = reasoning.lower()
     response = OpenAI(api_key=api_key or "not-required", base_url=settings["base_url"]).chat.completions.create(**kwargs)
     return response.choices[0].message.content or "", ""
+
+
+def stream_chat(provider, model, messages, images, settings, api_key=""):
+    """Yield provider text chunks as they arrive. Closing the generator closes the provider stream."""
+    kind = PROVIDER_PRESETS[provider]["kind"]
+    if kind in {"ssh_ollama", "direct_ollama"}:
+        outgoing = [dict(m) for m in messages]
+        if images:
+            outgoing[-1]["images"] = [x["base64"] for x in images]
+        payload = {"model": model, "messages": outgoing, "stream": True}
+        reasoning = settings.get("reasoning", "Default")
+        if reasoning != "Default": payload["think"] = False if reasoning == "Off" else reasoning.lower()
+        if not settings.get("use_defaults", True):
+            payload["options"] = {k: settings[k] for k in ("temperature", "top_p", "top_k", "repeat_penalty", "num_ctx") if k in settings}
+        if kind == "direct_ollama":
+            response = requests.post(settings["base_url"].rstrip("/") + "/api/chat", json=payload, stream=True, timeout=(20, 1800))
+            response.raise_for_status()
+            try:
+                for line in response.iter_lines(decode_unicode=True):
+                    if not line: continue
+                    data = json.loads(line); chunk = data.get("message", {}).get("content", "")
+                    if chunk: yield chunk
+            finally: response.close()
+            return
+        remote = "curl -sS -N --fail-with-body http://127.0.0.1:11434/api/chat -H 'Content-Type: application/json' --data-binary @-"
+        proc = subprocess.Popen(_ssh_base(settings) + [remote], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+        try:
+            proc.stdin.write(json.dumps(payload)); proc.stdin.close()
+            for line in proc.stdout:
+                if not line.strip(): continue
+                data = json.loads(line); chunk = data.get("message", {}).get("content", "")
+                if chunk: yield chunk
+            code = proc.wait(timeout=10)
+            if code: raise RuntimeError(proc.stderr.read().strip() or "SSH Ollama stream failed")
+        finally:
+            if proc.poll() is None: proc.terminate()
+        return
+    if kind == "anthropic":
+        system = "\n".join(m["content"] for m in messages if m["role"] == "system")
+        converted = [{"role":m["role"],"content":m["content"]} for m in messages if m["role"] != "system"]
+        if images:
+            converted[-1]["content"] = [{"type":"text","text":messages[-1]["content"]}] + [{"type":"image","source":{"type":"base64","media_type":x["media_type"],"data":x["base64"]}} for x in images]
+        kwargs = {"model":model,"messages":converted,"max_tokens":settings.get("max_tokens",4096)}
+        if system: kwargs["system"] = system
+        if not settings.get("use_defaults", True): kwargs.update(temperature=settings["temperature"], top_p=settings["top_p"])
+        with Anthropic(api_key=api_key).messages.stream(**kwargs) as stream:
+            for text in stream.text_stream:
+                if text: yield text
+        return
+    converted = [dict(m) for m in messages]
+    if images:
+        converted[-1]["content"] = [{"type":"text","text":messages[-1]["content"]}] + [{"type":"image_url","image_url":{"url":f"data:{x['media_type']};base64,{x['base64']}"}} for x in images]
+    kwargs = {"model":model,"messages":converted,"stream":True}
+    if not settings.get("use_defaults", True): kwargs.update(temperature=settings["temperature"], top_p=settings["top_p"], max_tokens=settings.get("max_tokens",4096))
+    reasoning = settings.get("reasoning", "Default")
+    if reasoning in {"Low","Medium","High"}: kwargs["reasoning_effort"] = reasoning.lower()
+    stream = OpenAI(api_key=api_key or "not-required", base_url=settings["base_url"]).chat.completions.create(**kwargs)
+    try:
+        for event in stream:
+            chunk = event.choices[0].delta.content if event.choices else None
+            if chunk: yield chunk
+    finally:
+        close = getattr(stream, "close", None)
+        if close: close()
+
+
+def stream_chat_events(provider, model, messages, images, settings, api_key=""):
+    """Yield {'type':'text'|'usage'|'done', ...}. Exact usage is emitted when a provider exposes it."""
+    kind=PROVIDER_PRESETS[provider]["kind"]
+    if kind in {"direct_ollama","ssh_ollama"}:
+        outgoing=[dict(m) for m in messages]
+        if images: outgoing[-1]["images"]=[x["base64"] for x in images]
+        payload={"model":model,"messages":outgoing,"stream":True}
+        reasoning=settings.get("reasoning","Default")
+        if reasoning!="Default":payload["think"]=False if reasoning=="Off" else reasoning.lower()
+        if not settings.get("use_defaults",True):payload["options"]={k:settings[k] for k in ("temperature","top_p","top_k","repeat_penalty","num_ctx") if k in settings}
+        def consume(lines):
+            for line in lines:
+                if isinstance(line,bytes): line=line.decode('utf-8','replace')
+                if not line or not line.strip():continue
+                d=json.loads(line);text=d.get('message',{}).get('content','')
+                if text:yield {'type':'text','text':text}
+                if d.get('done'):
+                    inp=d.get('prompt_eval_count');out=d.get('eval_count');total=(inp+out) if isinstance(inp,int) and isinstance(out,int) else None
+                    yield {'type':'usage','input_tokens':inp,'output_tokens':out,'total_tokens':total,'token_source':'provider','estimated':False,'finish_reason':d.get('done_reason'),'eval_duration_ns':d.get('eval_duration'),'total_duration_ns':d.get('total_duration')}
+        if kind=='direct_ollama':
+            r=requests.post(settings['base_url'].rstrip('/')+'/api/chat',json=payload,stream=True,timeout=(20,1800));r.raise_for_status()
+            try:yield from consume(r.iter_lines(decode_unicode=True))
+            finally:r.close()
+        else:
+            remote="curl -sS -N --fail-with-body http://127.0.0.1:11434/api/chat -H 'Content-Type: application/json' --data-binary @-";proc=subprocess.Popen(_ssh_base(settings)+[remote],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1)
+            try:
+                proc.stdin.write(json.dumps(payload));proc.stdin.close();yield from consume(proc.stdout);code=proc.wait(timeout=10)
+                if code:raise RuntimeError(proc.stderr.read().strip() or 'SSH Ollama stream failed')
+            finally:
+                if proc.poll() is None:proc.terminate()
+        yield {'type':'done'};return
+    if kind=='anthropic':
+        system='\n'.join(m['content'] for m in messages if m['role']=='system');converted=[{'role':m['role'],'content':m['content']} for m in messages if m['role']!='system']
+        if images:converted[-1]['content']=[{'type':'text','text':messages[-1]['content']}]+[{'type':'image','source':{'type':'base64','media_type':x['media_type'],'data':x['base64']}} for x in images]
+        kw={'model':model,'messages':converted,'max_tokens':settings.get('max_tokens',4096)}
+        if system:kw['system']=system
+        if not settings.get('use_defaults',True):kw.update(temperature=settings['temperature'],top_p=settings['top_p'])
+        with Anthropic(api_key=api_key).messages.stream(**kw) as stream:
+            for text in stream.text_stream:
+                if text:yield {'type':'text','text':text}
+            final=stream.get_final_message();u=getattr(final,'usage',None);inp=getattr(u,'input_tokens',None);out=getattr(u,'output_tokens',None);total=(inp+out) if isinstance(inp,int) and isinstance(out,int) else None
+            yield {'type':'usage','input_tokens':inp,'output_tokens':out,'total_tokens':total,'token_source':'provider','estimated':False,'finish_reason':getattr(final,'stop_reason',None)}
+        yield {'type':'done'};return
+    converted=[dict(m) for m in messages]
+    if images:converted[-1]['content']=[{'type':'text','text':messages[-1]['content']}]+[{'type':'image_url','image_url':{'url':f"data:{x['media_type']};base64,{x['base64']}"}} for x in images]
+    kw={'model':model,'messages':converted,'stream':True,'stream_options':{'include_usage':True}}
+    if not settings.get('use_defaults',True):kw.update(temperature=settings['temperature'],top_p=settings['top_p'],max_tokens=settings.get('max_tokens',4096))
+    reasoning=settings.get('reasoning','Default')
+    if reasoning in {'Low','Medium','High'}:kw['reasoning_effort']=reasoning.lower()
+    stream=OpenAI(api_key=api_key or 'not-required',base_url=settings['base_url']).chat.completions.create(**kw);finish=None
+    try:
+        for ev in stream:
+            usage=getattr(ev,'usage',None)
+            if usage:
+                inp=getattr(usage,'prompt_tokens',None);out=getattr(usage,'completion_tokens',None);total=getattr(usage,'total_tokens',None)
+                yield {'type':'usage','input_tokens':inp,'output_tokens':out,'total_tokens':total,'token_source':'provider','estimated':False,'finish_reason':finish}
+            if ev.choices:
+                if ev.choices[0].finish_reason:finish=ev.choices[0].finish_reason
+                text=ev.choices[0].delta.content
+                if text:yield {'type':'text','text':text}
+    finally:
+        close=getattr(stream,'close',None)
+        if close:close()
+    yield {'type':'done','finish_reason':finish}

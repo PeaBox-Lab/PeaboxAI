@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.peabox*/
+.streamlit/secrets.toml
+*.key
+*.pem
+.pytest_cache/
+.ruff_cache/
