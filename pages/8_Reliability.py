@@ -1,9 +1,11 @@
+from navigation import render_sidebar
 import io,os,platform,sqlite3,sys,tempfile,time,zipfile,streamlit as st
 from providers import PROVIDER_PRESETS,discover_models
 from reliability import *
 from storage import *
 from knowledge_v77 import init_fts,rebuild_workspace
 st.set_page_config(page_title='Reliability | PeaBox',page_icon='🩺',layout='wide');init_db();migrate();st.title('Reliability & Recovery v7.7');t1,t2,t3,t4=st.tabs(['Diagnostics','Backup & Restore','Provider Health','Knowledge Index'])
+render_sidebar('Reliability & Recovery')
 with t1:
  a,b,c,d=st.columns(4);a.metric('PeaBox',VERSION);b.metric('Python',platform.python_version());c.metric('Schema',schema_version());d.metric('Database',f"{DB_PATH.stat().st_size/1024/1024:.2f} MB" if DB_PATH.exists() else '0 MB')
  if st.button('Run health check',type='primary'):

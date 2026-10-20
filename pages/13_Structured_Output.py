@@ -1,9 +1,11 @@
+from navigation import render_sidebar
 import json,keyring,streamlit as st
 from providers import chat,PROVIDER_PRESETS
 from structured_v792 import *
 from reliability import migrate
 from storage import *
 st.set_page_config(page_title='Structured Output | PeaBox',page_icon='🧩',layout='wide');init_db();migrate();st.title('Structured Output v7.9.2');config=load_config();enabled=[p for p in PROVIDER_PRESETS if config.get('providers',{}).get(p,{}).get('enabled',True)];contracts=rows('SELECT * FROM structured_output_contracts ORDER BY name');t1,t2=st.tabs(['Generate','Contracts'])
+render_sidebar('Structured Output')
 with t1:
  p=st.selectbox('Provider',enabled);pcfg=dict(config.get('providers',{}).get(p,{}));model=st.text_input('Model',pcfg.get('default_model',''));cid=st.selectbox('Contract',[0]+[x['id'] for x in contracts],format_func=lambda x:'Paste schema below' if x==0 else next(c['name'] for c in contracts if c['id']==x));current=next((x for x in contracts if x['id']==cid),None);schema_text=st.text_area('JSON Schema',current['schema_json'] if current else '{\n  "type": "object",\n  "properties": {},\n  "required": []\n}',height=260);prompt=st.text_area('Task',height=140);repairs=st.slider('Repair attempts',0,2,int(current['repair_attempts']) if current else 1)
  if st.button('Generate structured output',type='primary',disabled=not model or not prompt):

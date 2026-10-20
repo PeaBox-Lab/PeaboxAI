@@ -1,3 +1,4 @@
+from navigation import render_sidebar
 import streamlit as st
 from context_v79 import *
 from knowledge_hybrid import retrieve
@@ -5,6 +6,7 @@ from knowledge_v77 import rebuild_workspace
 from reliability import migrate
 from storage import *
 st.set_page_config(page_title='Context & Knowledge | PeaBox',page_icon='🧠',layout='wide');init_db();migrate();st.title('Context Intelligence & Knowledge v7.9');ws=rows('SELECT * FROM workspaces ORDER BY name');wid=st.selectbox('Workspace',[w['id'] for w in ws],format_func=lambda x:next(w['name'] for w in ws if w['id']==x));current=rows('SELECT * FROM workspace_retrieval_settings WHERE workspace_id=?',(wid,));cur=current[0] if current else {};t1,t2,t3=st.tabs(['Retrieval settings','Knowledge search','Context calculator'])
+render_sidebar('Context & Knowledge')
 with t1:
  mode=st.selectbox('Retrieval mode',['keyword','fts5','hybrid'],index=['keyword','fts5','hybrid'].index(cur.get('mode','fts5')));top_k=st.slider('Top K',1,15,int(cur.get('top_k',6)));privacy=st.selectbox('Privacy policy',['standard','local-only','sensitive'],index=['standard','local-only','sensitive'].index(cur.get('privacy_mode','standard')))
  if st.button('Save retrieval settings',type='primary'):run("INSERT INTO workspace_retrieval_settings(workspace_id,mode,top_k,privacy_mode) VALUES(?,?,?,?) ON CONFLICT(workspace_id) DO UPDATE SET mode=excluded.mode,top_k=excluded.top_k,privacy_mode=excluded.privacy_mode",(wid,mode,top_k,privacy));st.success('Saved.')

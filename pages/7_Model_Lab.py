@@ -1,9 +1,11 @@
+from navigation import render_sidebar
 import io,json,keyring,statistics,streamlit as st
 import pandas as pd
 from providers import PROVIDER_PRESETS
 from benchmarking import run_trial,check_response
 from storage import *
 st.set_page_config(page_title='Model Lab | PeaBox',page_icon='🧪',layout='wide');init_db();init_v76();st.title('Model Lab v7.6');st.caption('Repeatable multi-model benchmarks with measurable checks, latency, TTFT, throughput and exportable results.')
+render_sidebar('Model Lab')
 config=load_config();enabled=[p for p in PROVIDER_PRESETS if config.get('providers',{}).get(p,{}).get('enabled',True)];suites=benchmark_suites_v76();tab_run,tab_suite,tab_history=st.tabs(['Run benchmark','Suites','History & scoring'])
 with tab_run:
  sid=st.selectbox('Benchmark suite',[x['id'] for x in suites],format_func=lambda x:next(s['name'] for s in suites if s['id']==x));cases=benchmark_cases_v76(sid);st.write(f'{len(cases)} test case(s)');repeats=st.slider('Repeated trials per case/model',1,5,2);models=[];count=st.slider('Models to compare',1,4,2)

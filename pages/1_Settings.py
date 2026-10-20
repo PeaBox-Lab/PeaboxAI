@@ -1,7 +1,9 @@
+from navigation import render_sidebar
 import keyring,streamlit as st
 from providers import PROVIDER_PRESETS,discover_models
 from storage import *
 st.set_page_config(page_title='Settings | PeaBox',page_icon='⚙️',layout='wide');init_db();st.title('Settings & API Vault');cfg=load_config();providers=cfg.setdefault('providers',{});p=st.selectbox('Provider',list(PROVIDER_PRESETS));pc=providers.setdefault(p,{});preset=PROVIDER_PRESETS[p]
+render_sidebar('Settings & API Vault')
 if p=='SSH Ollama':
  pc['host']=st.text_input('Host',pc.get('host',''));pc['user']=st.text_input('User',pc.get('user','opc'));pc['port']=st.number_input('Port',1,65535,int(pc.get('port',22)));pc['key_path']=st.text_input('Private key',pc.get('key_path',''))
 else:

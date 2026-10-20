@@ -216,3 +216,9 @@ This cumulative changelog covers the known product evolution from v1 through v7.
 - Redesigned the left menu into Work, Knowledge & Outputs, Evaluate & Operate, and Setup & Help groups.
 - Disabled duplicate automatic Streamlit page navigation.
 - Added detailed menu and targeted troubleshooting Help articles.
+
+## v7.9.4 - UI & Streaming Fixes
+- Added one shared grouped sidebar across all Streamlit pages.
+- Removed the successful-stream forced rerun that caused duplicate/flickering output.
+- Stop consuming stream events immediately after an explicit done event.
+- Replaced scattered response actions with a compact Save, Download, Reuse and More toolbar.

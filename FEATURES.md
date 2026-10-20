@@ -23,3 +23,6 @@ Optional Ollama/OpenAI-compatible embeddings, semantic and hybrid Knowledge retr
 
 ## v7.9.3 stability and usability
 Windows-safe verified backups, compatibility startup bootstrap, grouped left navigation and detailed searchable Help for every major menu option.
+
+## v7.9.4 interface improvements
+Persistent shared sidebar across all pages, single-render streaming completion and compact response actions with an overflow menu.

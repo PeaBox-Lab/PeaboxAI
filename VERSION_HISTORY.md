@@ -87,3 +87,6 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 
 ## v7.9.3: Stability & Navigation
 - Resolved Windows backup locking and startup initialisation failures, simplified navigation and substantially expanded option-level help.
+
+## v7.9.4: UI & Streaming Fixes
+- Restored navigation across all pages, removed duplicate final response rendering and consolidated response actions.

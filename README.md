@@ -68,3 +68,6 @@ This release adds real optional semantic embeddings, hybrid FTS5/vector retrieva
 
 # v7.9.3 Stability & Navigation
 This maintenance release fixes Windows backup file locking, removes fragile startup dependencies on historical init helpers, reorganizes the left menu into four collapsible groups and expands Help for each PeaBox option.
+
+# v7.9.4 UI & Streaming Fixes
+V7.9.4 keeps the grouped left navigation visible on every page, prevents the final streamed response from appearing twice, and consolidates response actions into a compact toolbar.

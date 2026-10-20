@@ -1,3 +1,4 @@
+from navigation import render_sidebar
 import io,json,keyring,streamlit as st
 from docx import Document
 from attachments import extract_uploaded_file
@@ -5,6 +6,7 @@ from providers import PROVIDER_PRESETS,chat
 from research import *
 from storage import *
 st.set_page_config(page_title='Research | PeaBox',page_icon='🔬',layout='wide');init_db();init_v7();init_v72();st.title('Research Mode v7.3');st.caption('Provider-independent research: Tavily, Brave Search, SearXNG or manual/local sources.')
+render_sidebar('Research')
 config=load_config();enabled=[p for p in PROVIDER_PRESETS if config.get('providers',{}).get(p,{}).get('enabled',True)];ws=rows('SELECT * FROM workspaces ORDER BY name');tkey=keyring.get_password('PeaBoxStreamlitLLM','Tavily') or '';bkey=keyring.get_password('PeaBoxStreamlitLLM','Brave') or '';searx=config.get('research',{}).get('searxng_url','');available=['Manual / Knowledge']+(['Tavily'] if tkey else [])+(['Brave Search'] if bkey else [])+(['SearXNG'] if searx else [])
 a,b,c,d=st.columns(4);wid=a.selectbox('Workspace',[w['id'] for w in ws],format_func=lambda x:next(w['name'] for w in ws if w['id']==x));search_provider=b.selectbox('Search source',available);provider=c.selectbox('Synthesis provider',enabled);pcfg=dict(config.get('providers',{}).get(provider,{}));model=d.text_input('Synthesis model',pcfg.get('default_model',''));q=st.text_area('Research question',height=110)
 x,y,z=st.columns(3);limit=x.slider('Maximum sources',3,12,6);tr=y.selectbox('Time range',['all','day','week','month','year']);report_depth=z.select_slider('Report depth',['Concise','Detailed','Deep'],value='Detailed')

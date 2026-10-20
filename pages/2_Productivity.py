@@ -1,6 +1,8 @@
+from navigation import render_sidebar
 import streamlit as st
 from storage import *
 st.set_page_config(page_title='Productivity | PeaBox',page_icon='🚀',layout='wide');init_db();init_v7();st.title('Projects, Prompts, Knowledge & Artifacts');t1,t2,t3,t4=st.tabs(['Workspaces','Prompt Library','Knowledge','Artifacts'])
+render_sidebar('Workspaces & Prompts')
 with t1:
  for x in rows('SELECT * FROM workspaces ORDER BY name'):st.write('📁',x['name'])
  n=st.text_input('Workspace name');ins=st.text_area('Instructions')

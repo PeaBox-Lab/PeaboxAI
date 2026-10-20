@@ -1,8 +1,10 @@
+from navigation import render_sidebar
 import keyring,streamlit as st
 from providers import chat
 from reliability import migrate
 from storage import *
 st.set_page_config(page_title='Conversation Memory | PeaBox',page_icon='🗜️',layout='wide');init_db();migrate();st.title('Conversation Memory v7.9.1');st.caption('Create a persisted summary without deleting or rewriting original messages.')
+render_sidebar('Conversation Memory')
 convs=list_conversations();cid=st.selectbox('Conversation',[c['id'] for c in convs],format_func=lambda x:next(c['title'] for c in convs if c['id']==x));msgs=load_messages(cid);config=load_config();providers=[p for p,cfg in config.get('providers',{}).items() if cfg.get('enabled',True)];p=st.selectbox('Summarisation provider',providers);cfg=dict(config.get('providers',{}).get(p,{}));model=st.text_input('Model',cfg.get('default_model',''));keep=st.slider('Keep recent messages verbatim',2,20,6)
 existing=rows('SELECT * FROM conversation_memories WHERE conversation_id=?',(cid,));
 if existing:st.info('Existing memory');st.markdown(existing[0]['summary'])

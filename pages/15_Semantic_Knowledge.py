@@ -1,9 +1,11 @@
+from navigation import render_sidebar
 import keyring,streamlit as st
 from embeddings_v792 import *
 from knowledge_v77 import search as fts_search
 from reliability import migrate
 from storage import *
 st.set_page_config(page_title='Semantic Knowledge | PeaBox',page_icon='🔎',layout='wide');init_db();migrate();st.title('Semantic Knowledge v7.9.2');ws=rows('SELECT * FROM workspaces ORDER BY name');wid=st.selectbox('Workspace',[x['id'] for x in ws],format_func=lambda x:next(w['name'] for w in ws if w['id']==x));provider=st.selectbox('Embedding provider',['Ollama','OpenAI-compatible']);config=load_config()
+render_sidebar('Semantic Knowledge')
 if provider=='Ollama':base=st.text_input('Ollama URL',config.get('providers',{}).get('Direct Ollama',{}).get('base_url','http://localhost:11434'));key=''
 else:base=st.text_input('Base URL',config.get('providers',{}).get('OpenAI',{}).get('base_url','https://api.openai.com/v1'));key=keyring.get_password('PeaBoxStreamlitLLM','OpenAI') or ''
 model=st.text_input('Embedding model',placeholder='e.g. nomic-embed-text or text-embedding-3-small');docs=rows('SELECT name,content FROM knowledge WHERE workspace_id=?',(wid,))

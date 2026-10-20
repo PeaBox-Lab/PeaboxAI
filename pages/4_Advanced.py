@@ -1,6 +1,8 @@
+from navigation import render_sidebar
 import ast,io,json,sqlite3,zipfile,streamlit as st
 from storage import *
 st.set_page_config(page_title='Advanced | PeaBox',page_icon='🧰',layout='wide');init_db();init_v7();st.title('P1/P2/P3 Advanced Center');a,b,c,d=st.tabs(['Presets & Favorites','Safe Tools','Usage & Benchmarks','Backup'])
+render_sidebar('Advanced Tools')
 with a:
  n=st.text_input('Preset name');sys=st.text_area('System prompt');temp=st.slider('Temperature',0.0,2.0,.6);reason=st.selectbox('Reasoning',['Default','Low','Medium','High'])
  if st.button('Save preset') and n:run("INSERT INTO presets(name,system_prompt,temperature,top_p,reasoning,max_tokens) VALUES(?,?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET system_prompt=excluded.system_prompt,temperature=excluded.temperature,reasoning=excluded.reasoning",(n,sys,temp,.95,reason,4096));st.rerun()

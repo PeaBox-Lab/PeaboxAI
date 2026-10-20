@@ -8,13 +8,21 @@ from knowledge_hybrid import retrieve as hybrid_retrieve
 from context_v79 import ContextPart,budget,knowledge_pack,citation_issues,trim_history
 from providers import PROVIDER_PRESETS, ModelInfo, chat, stream_chat, stream_chat_events, discover_models
 from bootstrap import initialise_database
+from navigation import render_sidebar
 from storage import (
     add_message, delete_conversation, init_db, list_conversations, load_config,
     load_messages, new_conversation, update_conversation, init_v7, rows, run
 )
 
-st.set_page_config(page_title="PeaBox AI Workbench v7.9.3", page_icon="🟣", layout="wide")
+st.set_page_config(page_title="PeaBox AI Workbench v7.9.4", page_icon="🟣", layout="wide")
 BOOTSTRAP_STATUS=initialise_database()
+st.markdown("""<style>
+.pb-actions-label{font-size:.72rem;opacity:.58;margin:.15rem 0 .2rem 0;text-transform:uppercase;letter-spacing:.04em}
+[data-testid="stSidebar"] [data-testid="stExpander"]{border:0;background:transparent}
+[data-testid="stSidebar"] .stPageLink{margin:.05rem 0}
+.stChatMessage{padding-bottom:.35rem}
+</style>""",unsafe_allow_html=True)
+
 
 if "config" not in st.session_state: st.session_state.config = load_config()
 if "models" not in st.session_state: st.session_state.models = {}
@@ -58,7 +66,7 @@ prompts = rows("SELECT * FROM prompts ORDER BY favorite DESC,title")
 
 with st.sidebar:
     st.title("🟣 PeaBox AI")
-    st.caption("v7.9.3 · Stability & Navigation")
+    st.caption("v7.9.4 · UI & Streaming Fixes")
     if st.button("＋ New chat", type="primary", use_container_width=True):
         st.session_state.conversation_id = new_conversation(); st.rerun()
     search = st.text_input("Search conversations")
@@ -69,28 +77,9 @@ with st.sidebar:
         if st.button(conv["title"][:34], key=f"conv-{conv['id']}", use_container_width=True):
             st.session_state.conversation_id = conv["id"]; st.rerun()
     st.divider()
-    st.caption("NAVIGATION")
-    with st.expander("💬 Work",expanded=True):
-        st.page_link("app.py",label="Chat",icon="💬")
-        st.page_link("pages/2_Productivity.py",label="Workspaces & Prompts",icon="🚀")
-        st.page_link("pages/5_Research.py",label="Research",icon="🔬")
-        st.page_link("pages/3_Model_Compare.py",label="Compare Models",icon="🔀")
-    with st.expander("🧠 Knowledge & Outputs"):
-        st.page_link("pages/10_Context_Knowledge.py",label="Context & Knowledge",icon="🧠")
-        st.page_link("pages/15_Semantic_Knowledge.py",label="Semantic Knowledge",icon="🔎")
-        st.page_link("pages/13_Structured_Output.py",label="Structured Output",icon="🧩")
-        st.page_link("pages/14_Artifact_Versions.py",label="Artifact Versions",icon="📄")
-        st.page_link("pages/12_Conversation_Memory.py",label="Conversation Memory",icon="🗜️")
-    with st.expander("📊 Evaluate & Operate"):
-        st.page_link("pages/6_Usage.py",label="Usage & Performance",icon="📊")
-        st.page_link("pages/7_Model_Lab.py",label="Model Lab",icon="🧪")
-        st.page_link("pages/9_Routing.py",label="Resilient Routing",icon="🛣️")
-        st.page_link("pages/8_Reliability.py",label="Reliability & Recovery",icon="🩺")
-        st.page_link("pages/4_Advanced.py",label="Advanced Tools",icon="🧰")
-    with st.expander("⚙️ Setup & Help"):
-        st.page_link("pages/1_Settings.py",label="Settings & API Vault",icon="⚙️")
-        st.page_link("pages/11_Help.py",label="Help Centre",icon="❓")
+    st.caption("Open the grouped menu below for all tools.")
 
+render_sidebar("Chat")
 
 st.title("PeaBox AI Workbench")
 st.caption("Workspace → Prompt → Knowledge → Model → Usage → Artifact")
@@ -168,17 +157,21 @@ with chat_tab:
         with st.chat_message(item["role"]):
             st.markdown(item["content"])
             if item["role"] == "assistant":
-                a,b,c = st.columns(3)
-                if a.button("📄 Save artifact", key=f"artifact-{index}"):
-                    save_artifact(item["content"]); st.toast("Saved to Artifacts")
-                b.download_button("⬇ Download", item["content"], file_name=f"peabox-response-{index}.md", key=f"download-{index}")
-                if c.button("↻ Use as new prompt", key=f"reuse-{index}"):
-                    st.session_state.composer = item["content"]; st.rerun()
-                d,e=st.columns(2)
-                if d.button("🌿 Branch conversation",key=f"branch-{index}"):
-                    st.session_state.conversation_id=create_branch(st.session_state.conversation_id);st.rerun()
-                if e.button("✏ Edit last prompt",key=f"edit-{index}"):
-                    user_items=[m for m in messages[:index+1] if m["role"]=="user"];st.session_state.composer=user_items[-1]["content"] if user_items else "";st.rerun()
+                st.markdown('<div class="pb-actions-label">Response actions</div>',unsafe_allow_html=True)
+                a,b,c,d = st.columns([1,1,1,0.55],gap="small")
+                if a.button("📄 Save",key=f"artifact-{index}",help="Save this response as an Artifact",use_container_width=True):
+                    save_artifact(item["content"]);st.toast("Saved to Artifacts")
+                b.download_button("⬇ Download",item["content"],file_name=f"peabox-response-{index}.md",key=f"download-{index}",help="Download as Markdown",use_container_width=True)
+                if c.button("↻ Reuse",key=f"reuse-{index}",help="Load this response into the composer",use_container_width=True):
+                    st.session_state.composer=item["content"];st.rerun()
+                with d.popover("•••",use_container_width=True):
+                    if st.button("🌿 Branch conversation",key=f"branch-{index}",use_container_width=True):
+                        st.session_state.conversation_id=create_branch(st.session_state.conversation_id);st.rerun()
+                    if st.button("✏ Edit previous prompt",key=f"edit-{index}",use_container_width=True):
+                        user_items=[m for m in messages[:index+1] if m["role"]=="user"]
+                        st.session_state.composer=user_items[-1]["content"] if user_items else "";st.rerun()
+                    if st.button("📝 Save as prompt",key=f"saveprompt-{index}",use_container_width=True):
+                        run("INSERT INTO prompts(title,category,body,favorite) VALUES(?,?,?,?)",(f"Response {index+1}","From Chat",item["content"],0));st.toast("Saved to Prompt Library")
     st.session_state.composer = st.text_area("Composer", value=st.session_state.composer, height=110, placeholder="Write or load a prompt template...")
     if "stream_job" not in st.session_state: st.session_state.stream_job = None
     if "stream_partial" not in st.session_state: st.session_state.stream_partial = ""
@@ -239,7 +232,7 @@ with chat_tab:
                 elapsed=max(time.perf_counter()-st.session_state.stream_started,.001)
                 run("INSERT INTO usage_v7(provider,model,latency,tokens,cost,created_at) VALUES(?,?,?,?,?,?)",(job['provider'],job['model'],elapsed,(job['input_chars']+len(partial))//4,0.0,time.strftime("%Y-%m-%dT%H:%M:%S")))
                 log_request_v75(conversation_id=st.session_state.conversation_id,workspace_id=wid,provider=job['provider'],model=job['model'],status='stopped',input_tokens=None,output_tokens=max(len(partial)//4,1),total_tokens=None,token_source='character-estimate',estimated=1,cost=None,cost_source=None,time_to_first_token=None,total_seconds=elapsed,tokens_per_second=None,finish_reason='user_stop',error_type=None,error_message=None,created_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
-            st.session_state.stream_job=None;st.session_state.stream_partial="";st.rerun()
+            st.session_state.stream_job=None;st.session_state.stream_partial="";st.session_state.last_completed_response=answer
         with st.chat_message("assistant"):
             target=st.empty();first_token=None
             try:
@@ -247,7 +240,9 @@ with chat_tab:
                 usage_meta={}; finish_reason=None
                 for event in generator:
                     if event.get('type')=='usage':usage_meta.update(event);finish_reason=event.get('finish_reason') or finish_reason;continue
-                    if event.get('type')=='done':finish_reason=event.get('finish_reason') or finish_reason;continue
+                    if event.get('type')=='done':
+                        finish_reason=event.get('finish_reason') or finish_reason
+                        break
                     chunk=event.get('text','')
                     if not chunk:continue
                     if first_token is None:first_token=time.perf_counter()
