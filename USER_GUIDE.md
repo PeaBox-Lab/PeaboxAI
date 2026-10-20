@@ -41,3 +41,7 @@ Use the four sidebar groups: Work, Knowledge & Outputs, Evaluate & Operate, and 
 
 ## Response actions in v7.9.4
 Use Save, Download and Reuse directly below an assistant response. Open the More menu for Branch conversation, Edit previous prompt and Save as prompt. The grouped navigation remains available on every page.
+
+
+### Reliable generation in v7.9.5
+Each Chat request has a unique request ID. PeaBox ignores stale generations and persists a completed assistant response once. If a stream is interrupted, partial text is retained where available.

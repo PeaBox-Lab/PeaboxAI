@@ -90,3 +90,8 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 
 ## v7.9.4: UI & Streaming Fixes
 - Restored navigation across all pages, removed duplicate final response rendering and consolidated response actions.
+
+
+### v7.9.5: Reliable Generation
+- Added request-scoped generation ownership, stale-stream rejection and idempotent completion.
+- Corrected stop finalisation, release version metadata and Knowledge source labels.

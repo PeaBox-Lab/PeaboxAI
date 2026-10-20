@@ -1,8 +1,0 @@
-[project]
-name = "peabox-llm-workbench"
-version = "7.9.4"
-requires-python = ">=3.11"
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-[tool.ruff]
-line-length = 120

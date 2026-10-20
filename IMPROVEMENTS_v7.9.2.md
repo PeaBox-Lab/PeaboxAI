@@ -1,6 +1,3 @@
-# Improvements in v7.9.2
-- The previous hybrid foundation now has a real vector path when configured.
-- Users can remain fully lexical/local by not configuring embeddings.
-- Structured output validity is checked independently of provider claims.
-- Repair is bounded to avoid infinite model loops.
-- Artifacts become versioned working objects rather than static exports.
+# Improvements v7.9.2
+
+Historical release details are retained in VERSION_HISTORY.md and the matching RELEASE_NOTES file.

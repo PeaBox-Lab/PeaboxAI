@@ -1,9 +1,14 @@
 # Documentation Index
-## Product
-README.md, FEATURES.md, USER_GUIDE.md
-## Current release
-RELEASE_NOTES_v7.9.4.md, RELEASE_CHECKLIST_v7.9.4.md, ADDITIONS_v7.9.4.md, IMPROVEMENTS_v7.9.4.md, UPGRADE_GUIDE_v7.9.4.md, KNOWN_ISSUES_v7.9.4.md
-## Cumulative
-CHANGELOG.md, VERSION_HISTORY.md, ROADMAP.md
-## Help
-help/README.md and numbered Markdown help articles 01-19.
+- README.md
+- FEATURES.md
+- USER_GUIDE.md
+- CHANGELOG.md
+- VERSION_HISTORY.md
+- ROADMAP.md
+- RELEASE_NOTES_v7.9.5.md
+- RELEASE_CHECKLIST_v7.9.5.md
+- ADDITIONS_v7.9.5.md
+- IMPROVEMENTS_v7.9.5.md
+- UPGRADE_GUIDE_v7.9.5.md
+- KNOWN_ISSUES_v7.9.5.md
+- help/README.md

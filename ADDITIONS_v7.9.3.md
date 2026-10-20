@@ -1,6 +1,3 @@
 # Additions v7.9.3
-- Compatibility startup bootstrap.
-- Grouped collapsible sidebar sections.
-- Menu and Option Guide.
-- Windows backup-lock troubleshooting.
-- Startup initialisation troubleshooting.
+
+Historical release details are retained in VERSION_HISTORY.md and the matching RELEASE_NOTES file.

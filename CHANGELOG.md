@@ -1,224 +1,101 @@
-# PeaBox AI Workbench - Full Changelog
+# PeaBox AI Workbench: Cumulative Version History
 
-This cumulative changelog covers the known product evolution from v1 through v7.8. The v3 source snapshot is the earliest code baseline available in the current upgrade workspace; v1-v2 entries therefore document established product milestones rather than line-by-line source diffs.
+This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench from the early releases through v7.8. Early v1–v3 entries describe the established product milestones available from the project history; the repository snapshot used for the current upgrade began with v3.
 
-## v1 - Initial Workbench
-### Added
-- Initial Streamlit-based LLM workbench concept.
-- Basic conversational interface and local configuration.
-- Foundation for a single-user desktop-style AI workspace.
-### Direction
-- Proved the core idea of bringing model interaction into a user-controlled workbench.
+## v1: Initial Workbench
+- Established the first Streamlit-based LLM workspace.
+- Introduced basic model conversation and local configuration.
+- Focused on proving a practical single-user AI workbench concept.
 
-## v2 - Multi-Model Expansion
-### Added
-- Broader model switching and provider configuration concepts.
-- Improved reusable chat workflow.
-### Improved
-- Stronger local-first architecture direction.
-- Reduced dependence on a single model/runtime.
+## v2: Multi-Model Expansion
+- Expanded beyond the initial model connection.
+- Improved provider configuration and model switching.
+- Strengthened the local-first direction and reusable conversation workflow.
 
-## v3 - Multi-Provider Foundation
-### Added
-- Direct Ollama support.
-- Remote Ollama access over SSH.
-- Cloud and OpenAI-compatible provider layer.
-- SQLite-backed persistent conversations.
-- PDF, DOCX, XLSX/XLSM, PPTX, text, code and image attachment processing.
-- Model discovery.
-- Reasoning/thinking controls and generation parameters.
-### Improved
-- PeaBox evolved from a simple model interface into a persistent multi-provider workbench.
+## v3: Multi-Provider Foundation
+- Added Direct Ollama and remote Ollama over SSH.
+- Added cloud and OpenAI-compatible provider architecture.
+- Added SQLite conversation persistence.
+- Added document, spreadsheet, presentation, code, and vision attachments.
+- Added model discovery, reasoning controls, and generation parameters.
 
-## v4 - Multi-Provider Workbench
-### Added
-- Dedicated Settings & API Vault page.
-- Provider enable/disable controls.
-- Preferred/default model configuration.
-- Connection testing and model discovery from Settings.
-### Improved
-- Provider configuration separated from the chat workspace.
-- API-key storage retained through the operating-system credential store.
-- Cleaner navigation and daily-use workflow.
+## v4: Multi-Provider Workbench
+- Introduced the dedicated Settings & API Vault page.
+- Separated provider configuration from day-to-day Chat.
+- Added provider enable/disable, preferred models, connection testing, and cleaner navigation.
+- Retained secure API-key storage through Windows Credential Manager.
 
-## v5 - Productivity Foundation
-### Added
-- Projects / Workspaces.
-- Prompt Library.
-- Persistent Knowledge Base foundation.
-- Model Compare foundation.
-- Usage/performance foundation.
-- Progressive response presentation.
-### Improved
-- PeaBox began moving from multi-LLM chat towards an AI productivity environment.
+## v5: Productivity Build
+- Added Projects and Workspaces.
+- Added Prompt Library.
+- Added persistent Knowledge Base.
+- Added Model Compare.
+- Added Usage and Performance foundations.
+- Added progressive response presentation.
 
-## v6 - Productivity Build
-### Added
-- Research Mode.
-- Artifacts.
-- Response actions.
-- Usage & Cost foundations.
-### Improved
-- Completed the core eight-pillar Productivity Build concept.
-- Connected model interaction with reusable outputs and research workflows.
+## v6: Complete Productivity Pillars
+- Added Research Mode.
+- Added Artifacts and response actions.
+- Expanded Usage into Usage and Cost foundations.
+- Completed the eight-part Productivity Build.
 
-## v7.0 - Advanced Productivity
-### Added
-- Modes and generation presets.
-- Favourite-model foundations.
-- Safe local tools.
-- Model Lab foundation.
-- LiteLLM visibility foundation.
-- Backup foundation.
-### Improved
-- Introduced P1/P2/P3 platform structures for future expansion.
+## v7.0: Advanced Productivity
+- Added modes, presets, favourite-model foundations, safe local tools, Model Lab foundations, LiteLLM visibility, and backup foundations.
+- Added P1, P2, and P3 platform structures.
 
-## v7.1 - Integration & Stabilisation
-### Added
-- Workspace selector in Chat.
-- Preset selector in Chat.
-- Prompt Library loading into the composer.
-- Knowledge retrieval in the request path.
-- Response-to-Artifact actions.
-- Usage/latency logging.
-### Improved
-- Previously separate productivity features became part of one Chat request pipeline.
-- Added untrusted-reference boundaries around retrieved Knowledge.
+## v7.1: Integration and Stabilisation
+- Integrated Workspace instructions, presets, Prompt Library, Knowledge retrieval, usage logging, and Artifacts into Chat.
+- Added conversation search and response actions.
 
-## v7.2 - Research & Evidence
-### Added
-- Full search-to-report Research pipeline.
-- Search controls and source deduplication.
-- Evidence packs.
-- Selected-model synthesis.
-- Citation-number validation.
-- Research history.
-- Research-to-Artifact saving.
-- Markdown, DOCX and source-JSON export.
-### Improved
-- Research moved from search-result display to evidence-grounded report generation.
+## v7.2: Research and Evidence
+- Rebuilt Research Mode into search, evidence collection, synthesis, citation validation, history, artifacts, and export.
 
-## v7.3 - Provider-Independent Research
-### Added
-- Brave Search integration.
-- Self-hosted SearXNG support.
-- Manual / Knowledge research mode with no search API requirement.
-- Uploaded file and Workspace Knowledge evidence sources.
-### Improved
-- Tavily became optional instead of mandatory.
-- Retrieval and synthesis providers became independently selectable.
+## v7.3: Provider-Independent Research
+- Removed the hard Tavily dependency.
+- Added Brave Search, SearXNG, and API-free Manual/Knowledge research.
 
-## v7.4 - True Streaming
-### Added
-- Provider-level streaming for Direct Ollama.
-- Streaming through SSH Ollama.
-- Anthropic streaming.
-- OpenAI-compatible streaming.
-- Stop Generation.
-- Partial-response preservation.
-- Time-to-first-token and throughput telemetry.
-### Improved
-- Responses appear when provider chunks arrive rather than after full generation completes.
-- Stream failures preserve already-generated output.
+## v7.4: True Streaming
+- Added provider-level streaming for Ollama, SSH Ollama, Anthropic, and OpenAI-compatible providers.
+- Added Stop Generation and partial-response preservation.
+- Added TTFT, total duration, and estimated throughput.
 
-## v7.5 - Usage & Performance
-### Added
-- Provider-reported token usage where available.
-- Exact-versus-estimated token provenance.
-- Request status and finish reason.
-- TTFT, total duration and throughput capture.
-- Usage & Performance dashboard.
-### Improved
-- Provider token counts are separated from character-based estimates.
-- Monetary cost remains unknown instead of being fabricated when authoritative cost data is unavailable.
+## v7.5: Usage and Performance
+- Added provider-reported token capture where available.
+- Distinguished exact provider usage from character-based estimates.
+- Added request status, finish reason, TTFT, throughput, and model-level dashboards.
 
-## v7.6 - Model Lab
-### Added
-- Persisted benchmark suites and cases.
-- 1-4 model benchmark runs.
-- 1-5 repeated trials.
-- Exact output checks.
-- Required-text checks.
-- JSON Schema validation.
-- Median latency, TTFT and throughput summaries.
-- CSV and JSON benchmark export.
-### Improved
-- Automatic measurable checks are kept separate from subjective human quality scoring.
+## v7.6: Model Lab
+- Added reusable benchmark suites, repeated trials, multi-model runs, exact/contains/JSON Schema checks, median summaries, and CSV/JSON export.
 
-## v7.7 - Reliability, Recovery & Knowledge
-### Added
-- Versioned SQL migration framework.
-- Schema migration tracking.
-- Verified backup creation via SQLite backup.
-- SHA-256 backup manifests.
-- SQLite integrity validation.
-- Restore validation and automatic pre-restore backup.
-- Reliability & Recovery page.
-- Rotating operational logs.
-- SQLite FTS5/BM25 Knowledge retrieval.
-- Context Inspector.
-- pytest smoke tests.
-- GitHub Actions CI for Windows/Ubuntu and Python 3.11/3.12.
-### Improved
-- Knowledge retrieval gained an indexed local-first mode with fallback.
-- Repository engineering and recovery safety improved substantially.
+## v7.7: Reliability, Recovery and Knowledge
+- Added formal SQL migration tracking.
+- Added verified backup/restore, SHA-256 manifests, integrity checks, and automatic pre-restore backup.
+- Added diagnostics, rotating logs, SQLite FTS5/BM25 retrieval, Context Inspector, tests, and GitHub Actions CI.
 
-## v7.8 - Resilient Routing & Release Governance
-### Added
-- Named resilient-routing profiles.
-- Primary provider/model plus ordered fallbacks.
-- Bounded retries.
-- Exponential backoff.
-- Retryable/non-retryable error classification.
-- Routing-event persistence.
-- Provider health checks.
-- Migration 002_v78_resilience.sql.
-- Mandatory release documentation inside the ZIP: Release Notes, Version History, Roadmap, Additions, Improvements, Upgrade Guide, Known Issues and cumulative Changelog.
-### Improved
-- Fallback is attempted only before model output starts, avoiding mixed-model answers.
-- Authentication and malformed-request failures stop early.
-- Release ZIPs are self-documenting and contain forward roadmap information.
+## v7.8: Resilient Routing and Release Governance
+- Added bounded retries, exponential backoff, ordered provider/model fallbacks, health checks, and routing audit logs.
+- Introduced the mandatory documentation bundle for every future ZIP: release notes, roadmap, additions, improvements, cumulative version history, upgrade guide, and known issues.
 
-## v7.9 - Context Intelligence & Knowledge Quality
-### Added
-- Context budget calculations and request-view critical trimming.
-- Model context profiles and reserved outputs.
-- Internal [K1] Knowledge evidence IDs.
-- Workspace retrieval settings and privacy modes.
-- Keyword, FTS5 and hybrid selections.
-- Retrieval evaluation records and Context & Knowledge page.
-- Full Features, User Guide and Help Centre documentation.
-### Improved
-- Knowledge is more traceable and context use more visible.
-- Original conversations remain stored even when request history is reduced.
+## v7.9: Context Intelligence & Knowledge Quality
+- Added context budgets, Knowledge citation IDs, retrieval configuration, retrieval evaluation, critical request-history trimming, privacy modes and comprehensive help/user documentation.
 
-## v7.9.1 - Hardening
-- Enforced Local-only Workspace provider policy.
-- Added Sensitive-context warnings and privacy audit events.
-- Added persistent attachment controls and promotion to Knowledge.
-- Added context preflight before requests.
-- Added Conversation Memory without deleting original messages.
-- Added response branching and edit-last-prompt actions.
-- Added Knowledge citation identifier validation in Chat.
-- Added searchable in-app Help Centre.
-- Added Ruff, Bandit and pip-audit checks to CI.
+## v7.9.1: Hardening
+- Closed key v7.9 audit gaps in privacy enforcement, attachment UX, context preflight, conversation memory, response actions, Knowledge citation checking, in-app Help and CI quality gates.
 
-## v7.9.2 - Retrieval & Structured Workflows
-- Added real optional Ollama/OpenAI-compatible embeddings and persistent vector chunks.
-- Added semantic search and reciprocal-rank hybrid fusion with FTS5.
-- Added Structured Output contracts, JSON extraction, JSON Schema validation and bounded repair.
-- Added persisted structured runs.
-- Added Artifact versions and unified diffs.
+## v7.9.2: Retrieval & Structured Workflows
+- Completed the v7.9 line with optional semantic retrieval, hybrid fusion, validated/repairable structured output and versioned Artifacts.
 
-## v7.9.3 - Stability & Navigation
-- Fixed WinError 32 during verified backup cleanup by explicitly closing SQLite connections and using retryable named temporary-file cleanup.
-- Replaced direct historical init calls with compatibility bootstrap plus formal migrations.
-- Redesigned the left menu into Work, Knowledge & Outputs, Evaluate & Operate, and Setup & Help groups.
-- Disabled duplicate automatic Streamlit page navigation.
-- Added detailed menu and targeted troubleshooting Help articles.
+## v7.9.3: Stability & Navigation
+- Resolved Windows backup locking and startup initialisation failures, simplified navigation and substantially expanded option-level help.
 
-## v7.9.4 - UI & Streaming Fixes
-- Added one shared grouped sidebar across all Streamlit pages.
-- Removed the successful-stream forced rerun that caused duplicate/flickering output.
-- Stop consuming stream events immediately after an explicit done event.
-- Replaced scattered response actions with a compact Save, Download, Reuse and More toolbar.
+## v7.9.4: UI & Streaming Fixes
+- Restored navigation across all pages, removed duplicate final response rendering and consolidated response actions.
+
+
+## v7.9.5: Reliable Generation
+- Added request-scoped generation sessions and request IDs.
+- Added stale-generation rejection and idempotent response persistence.
+- Corrected Stop Generation finalisation.
+- Removed forced rerun after successful streaming completion.
+- Corrected backup version metadata and Knowledge label encoding.
+- Added lifecycle and release regression tests.

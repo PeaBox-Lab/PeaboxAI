@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json, time, keyring, streamlit as st
+from generation_lifecycle import GenerationSession, GenerationStatus, is_active, claim_persistence
 from attachments import build_user_content,extract_uploaded_file
 from hardening_v791 import *
 from reliability import migrate,logger
@@ -14,7 +15,7 @@ from storage import (
     load_messages, new_conversation, update_conversation, init_v7, rows, run
 )
 
-st.set_page_config(page_title="PeaBox AI Workbench v7.9.4", page_icon="🟣", layout="wide")
+st.set_page_config(page_title="PeaBox AI Workbench v7.9.5", page_icon="🟣", layout="wide")
 BOOTSTRAP_STATUS=initialise_database()
 st.markdown("""<style>
 .pb-actions-label{font-size:.72rem;opacity:.58;margin:.15rem 0 .2rem 0;text-transform:uppercase;letter-spacing:.04em}
@@ -66,7 +67,7 @@ prompts = rows("SELECT * FROM prompts ORDER BY favorite DESC,title")
 
 with st.sidebar:
     st.title("🟣 PeaBox AI")
-    st.caption("v7.9.4 · UI & Streaming Fixes")
+    st.caption("v7.9.5 · Reliable Generation")
     if st.button("＋ New chat", type="primary", use_container_width=True):
         st.session_state.conversation_id = new_conversation(); st.rerun()
     search = st.text_input("Search conversations")
@@ -176,6 +177,8 @@ with chat_tab:
     if "stream_job" not in st.session_state: st.session_state.stream_job = None
     if "stream_partial" not in st.session_state: st.session_state.stream_partial = ""
     if "stream_started" not in st.session_state: st.session_state.stream_started = 0.0
+    if "generation_session" not in st.session_state: st.session_state.generation_session = None
+    if "last_completed_response" not in st.session_state: st.session_state.last_completed_response = ""
 
     active = st.session_state.stream_job is not None
     send = st.button("Send", type="primary", disabled=active or not st.session_state.composer.strip() or not model_name)
@@ -215,12 +218,18 @@ with chat_tab:
                 log_privacy(wid,provider,privacy_mode,'blocked',privacy_message);raise RuntimeError(privacy_message)
             if privacy_message or findings:
                 detail='; '.join(x for x in [privacy_message,('Sensitive patterns: '+', '.join(findings) if findings else '')] if x);log_privacy(wid,provider,privacy_mode,'warned',detail);st.warning(detail)
-            st.session_state.stream_job={"provider":provider,"model":model_name,"messages":outgoing,"images":images,"settings":request_settings,"key":provider_key(provider),"input_chars":len(combined),"knowledge":knowledge_names}
+            session=GenerationSession(st.session_state.conversation_id,provider,model_name)
+            st.session_state.generation_session=session
+            st.session_state.stream_job={"request_id":session.request_id,"conversation_id":st.session_state.conversation_id,"provider":provider,"model":model_name,"messages":outgoing,"images":images,"settings":request_settings,"key":provider_key(provider),"input_chars":len(combined),"knowledge":knowledge_names}
             st.session_state.stream_partial="";st.session_state.stream_started=time.perf_counter();st.session_state.composer="";st.rerun()
         except Exception as exc: st.error(f"Could not start stream: {exc}")
 
     if st.session_state.stream_job:
         job=st.session_state.stream_job
+        session=st.session_state.get("generation_session")
+        if not is_active(session,job.get("request_id"),job.get("conversation_id")):
+            st.session_state.stream_job=None;st.session_state.stream_partial=""
+            st.warning("A stale generation was discarded.");st.stop()
         st.info(f"Streaming from {job['model']} through {job['provider']}...")
         stop_placeholder=st.empty()
         stop_clicked=stop_placeholder.button("⏹ Stop generation",type="secondary",use_container_width=True)
@@ -232,7 +241,10 @@ with chat_tab:
                 elapsed=max(time.perf_counter()-st.session_state.stream_started,.001)
                 run("INSERT INTO usage_v7(provider,model,latency,tokens,cost,created_at) VALUES(?,?,?,?,?,?)",(job['provider'],job['model'],elapsed,(job['input_chars']+len(partial))//4,0.0,time.strftime("%Y-%m-%dT%H:%M:%S")))
                 log_request_v75(conversation_id=st.session_state.conversation_id,workspace_id=wid,provider=job['provider'],model=job['model'],status='stopped',input_tokens=None,output_tokens=max(len(partial)//4,1),total_tokens=None,token_source='character-estimate',estimated=1,cost=None,cost_source=None,time_to_first_token=None,total_seconds=elapsed,tokens_per_second=None,finish_reason='user_stop',error_type=None,error_message=None,created_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
-            st.session_state.stream_job=None;st.session_state.stream_partial="";st.session_state.last_completed_response=answer
+            session=st.session_state.get("generation_session")
+            if session: session.cancel()
+            st.session_state.stream_job=None;st.session_state.stream_partial="";st.session_state.last_completed_response=partial
+            st.stop()
         with st.chat_message("assistant"):
             target=st.empty();first_token=None
             try:
@@ -258,12 +270,14 @@ with chat_tab:
                     cited,invalid=citation_issues(answer,{f'K{i}':name for i,name in enumerate(job['knowledge'],1)})
                     if invalid:st.warning('Invalid Knowledge citations: '+', '.join(invalid))
                 st.caption(f"First token: {ttft:.2f}s · Total: {elapsed:.2f}s · {'Estimated ' if estimated else ''}speed: {tps:.1f} tokens/s · {'Estimated' if estimated else 'Provider'} tokens: {output_tokens}")
-                add_message(st.session_state.conversation_id,"assistant",answer,"")
+                if claim_persistence(session): add_message(job["conversation_id"],"assistant",answer,"")
                 run("INSERT INTO usage_v7(provider,model,latency,tokens,cost,created_at) VALUES(?,?,?,?,?,?)",(job['provider'],job['model'],elapsed,(job['input_chars']+len(answer))//4,0.0,time.strftime("%Y-%m-%dT%H:%M:%S")))
                 log_request_v75(conversation_id=st.session_state.conversation_id,workspace_id=wid,provider=job['provider'],model=job['model'],status='completed',input_tokens=input_tokens,output_tokens=output_tokens,total_tokens=total_tokens,token_source=usage_meta.get('token_source','character-estimate'),estimated=int(estimated),cost=None,cost_source=None,time_to_first_token=ttft,total_seconds=elapsed,tokens_per_second=tps,finish_reason=finish_reason,error_type=None,error_message=None,created_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
-                st.session_state.stream_job=None;st.session_state.stream_partial="";st.rerun()
+                session.complete();st.session_state.last_completed_response=answer
+                st.session_state.stream_job=None;st.session_state.stream_partial=""
             except Exception as exc:
+                session.fail()
                 partial=st.session_state.stream_partial.strip()
-                if partial:
-                    partial += f"\n\n*Stream interrupted: {exc}*";add_message(st.session_state.conversation_id,"assistant",partial,"")
+                if partial and claim_persistence(session):
+                    partial += f"\n\n*Stream interrupted: {exc}*";add_message(job["conversation_id"],"assistant",partial,"")
                 st.session_state.stream_job=None;st.session_state.stream_partial="";st.error(f"Streaming failed: {exc}")

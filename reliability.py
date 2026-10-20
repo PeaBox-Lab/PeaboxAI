@@ -3,7 +3,7 @@ import hashlib,json,logging,sqlite3,tempfile,zipfile
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from storage import APP_DIR,DB_PATH,CONFIG_PATH,connect,now
-VERSION='7.9.3'
+VERSION='7.9.5'
 MIGRATIONS=Path(__file__).parent/'migrations';LOG_DIR=APP_DIR/'logs';LOG_DIR.mkdir(exist_ok=True)
 def logger():
  l=logging.getLogger('peabox')
@@ -41,7 +41,7 @@ def create_backup(target):
  try:
   _snapshot_database(snap)
   if db_integrity(snap)!='ok':raise RuntimeError('Snapshot integrity check failed')
-  manifest={'peabox_version':'7.9.3','schema_version':schema_version(),'created_at':now(),'database_sha256':sha256(snap),'files':['workbench.db']+(['config.json'] if CONFIG_PATH.exists() else [])}
+  manifest={'peabox_version':VERSION,'schema_version':schema_version(),'created_at':now(),'database_sha256':sha256(snap),'files':['workbench.db']+(['config.json'] if CONFIG_PATH.exists() else [])}
   with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as z:
    z.write(snap,'workbench.db')
    if CONFIG_PATH.exists():z.write(CONFIG_PATH,'config.json')
