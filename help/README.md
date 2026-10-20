@@ -20,3 +20,4 @@
 - [18 Startup Init Errors](18_STARTUP_INIT_ERRORS.md)
 - [19 Navigation And Response Actions](19_NAVIGATION_AND_RESPONSE_ACTIONS.md)
 - [20 Generation Lifecycle](20_GENERATION_LIFECYCLE.md)
+- [21 Focused Ux](21_FOCUSED_UX.md)

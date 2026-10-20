@@ -15,13 +15,25 @@ from storage import (
     load_messages, new_conversation, update_conversation, init_v7, rows, run
 )
 
-st.set_page_config(page_title="PeaBox AI Workbench v7.9.5", page_icon="🟣", layout="wide")
+st.set_page_config(page_title="PeaBox AI Workbench v7.9.6", page_icon="🟣", layout="wide")
 BOOTSTRAP_STATUS=initialise_database()
 st.markdown("""<style>
-.pb-actions-label{font-size:.72rem;opacity:.58;margin:.15rem 0 .2rem 0;text-transform:uppercase;letter-spacing:.04em}
+:root{--pb-accent:#7357d9;--pb-soft:rgba(115,87,217,.10);--pb-border:rgba(128,128,128,.18)}
+.block-container{padding-top:1.4rem;max-width:1180px}
+[data-testid="stSidebar"]{border-right:1px solid var(--pb-border)}
 [data-testid="stSidebar"] [data-testid="stExpander"]{border:0;background:transparent}
-[data-testid="stSidebar"] .stPageLink{margin:.05rem 0}
-.stChatMessage{padding-bottom:.35rem}
+[data-testid="stSidebar"] .stPageLink{margin:.02rem 0;border-radius:.6rem}
+[data-testid="stSidebar"] .stButton>button{min-height:2rem;padding:.28rem .65rem;border-radius:.65rem;font-size:.82rem;box-shadow:none}
+[data-testid="stSidebar"] hr{margin:.65rem 0}
+.pb-brand{font-size:1rem;font-weight:700;letter-spacing:-.01em;margin:.2rem 0}
+.pb-version{font-size:.72rem;opacity:.58;margin-top:-.35rem}
+.pb-history-label{font-size:.68rem;font-weight:650;opacity:.55;text-transform:uppercase;letter-spacing:.08em;margin:.35rem 0 .15rem}
+.pb-actions-label{font-size:.68rem;opacity:.48;margin:.1rem 0 .15rem;text-transform:uppercase;letter-spacing:.05em}
+.stChatMessage{padding-bottom:.25rem}
+.stChatMessage [data-testid="stPopover"] button{min-height:1.8rem!important;padding:.2rem .55rem!important;border-radius:999px!important;font-size:.75rem!important;opacity:.72;box-shadow:none!important}
+.stChatMessage [data-testid="stPopover"] button:hover{opacity:1;background:var(--pb-soft)}
+[data-testid="stTabs"] button{font-size:.86rem}
+button[kind="primary"]{box-shadow:none}
 </style>""",unsafe_allow_html=True)
 
 
@@ -66,20 +78,26 @@ presets = rows("SELECT * FROM presets ORDER BY name")
 prompts = rows("SELECT * FROM prompts ORDER BY favorite DESC,title")
 
 with st.sidebar:
-    st.title("🟣 PeaBox AI")
-    st.caption("v7.9.5 · Reliable Generation")
-    if st.button("＋ New chat", type="primary", use_container_width=True):
-        st.session_state.conversation_id = new_conversation(); st.rerun()
-    search = st.text_input("Search conversations")
-    conversations = list_conversations()
-    if search:
-        conversations = [c for c in conversations if search.lower() in c["title"].lower()]
-    for conv in conversations[:40]:
-        if st.button(conv["title"][:34], key=f"conv-{conv['id']}", use_container_width=True):
-            st.session_state.conversation_id = conv["id"]; st.rerun()
-    st.divider()
-    st.caption("Open the grouped menu below for all tools.")
-
+    st.markdown('<div class="pb-brand">🟣 PeaBox AI</div>',unsafe_allow_html=True)
+    st.markdown('<div class="pb-version">v7.9.6 · Focused workspace</div>',unsafe_allow_html=True)
+    left,right=st.columns([4,1])
+    if left.button("＋ New conversation",type="primary",use_container_width=True):
+        st.session_state.conversation_id=new_conversation();st.rerun()
+    if right.button("↻",help="Refresh chat history",use_container_width=True):st.rerun()
+    st.markdown('<div class="pb-history-label">Conversations</div>',unsafe_allow_html=True)
+    search=st.text_input("Search",placeholder="Find a conversation",label_visibility="collapsed")
+    conversations=list_conversations()
+    if search:conversations=[c for c in conversations if search.lower() in c["title"].lower()]
+    if conversations:
+        ids=[c["id"] for c in conversations[:60]]
+        current_id=st.session_state.conversation_id if st.session_state.conversation_id in ids else ids[0]
+        selected=st.selectbox("Conversation history",ids,index=ids.index(current_id),format_func=lambda cid:next(c["title"] for c in conversations if c["id"]==cid)[:48],label_visibility="collapsed",help="Select a conversation")
+        if selected!=st.session_state.conversation_id:
+            st.session_state.conversation_id=selected;st.rerun()
+        active_conv=next((c for c in conversations if c["id"]==selected),None)
+        if active_conv:st.caption("Current · "+active_conv["title"][:70])
+    else:st.caption("No matching conversations")
+    st.caption("Use the grouped menu for tools and settings.")
 render_sidebar("Chat")
 
 st.title("PeaBox AI Workbench")
@@ -158,20 +176,19 @@ with chat_tab:
         with st.chat_message(item["role"]):
             st.markdown(item["content"])
             if item["role"] == "assistant":
-                st.markdown('<div class="pb-actions-label">Response actions</div>',unsafe_allow_html=True)
-                a,b,c,d = st.columns([1,1,1,0.55],gap="small")
-                if a.button("📄 Save",key=f"artifact-{index}",help="Save this response as an Artifact",use_container_width=True):
-                    save_artifact(item["content"]);st.toast("Saved to Artifacts")
-                b.download_button("⬇ Download",item["content"],file_name=f"peabox-response-{index}.md",key=f"download-{index}",help="Download as Markdown",use_container_width=True)
-                if c.button("↻ Reuse",key=f"reuse-{index}",help="Load this response into the composer",use_container_width=True):
-                    st.session_state.composer=item["content"];st.rerun()
-                with d.popover("•••",use_container_width=True):
-                    if st.button("🌿 Branch conversation",key=f"branch-{index}",use_container_width=True):
+                with st.popover("Actions  ·  Save, reuse, download",help="Response actions"):
+                    if st.button("Save as artifact",key=f"artifact-{index}",use_container_width=True):
+                        save_artifact(item["content"]);st.toast("Saved to Artifacts")
+                    st.download_button("Download Markdown",item["content"],file_name=f"peabox-response-{index}.md",key=f"download-{index}",use_container_width=True)
+                    if st.button("Reuse in composer",key=f"reuse-{index}",use_container_width=True):
+                        st.session_state.composer=item["content"];st.rerun()
+                    st.divider()
+                    if st.button("Branch conversation",key=f"branch-{index}",use_container_width=True):
                         st.session_state.conversation_id=create_branch(st.session_state.conversation_id);st.rerun()
-                    if st.button("✏ Edit previous prompt",key=f"edit-{index}",use_container_width=True):
+                    if st.button("Edit previous prompt",key=f"edit-{index}",use_container_width=True):
                         user_items=[m for m in messages[:index+1] if m["role"]=="user"]
                         st.session_state.composer=user_items[-1]["content"] if user_items else "";st.rerun()
-                    if st.button("📝 Save as prompt",key=f"saveprompt-{index}",use_container_width=True):
+                    if st.button("Save as prompt",key=f"saveprompt-{index}",use_container_width=True):
                         run("INSERT INTO prompts(title,category,body,favorite) VALUES(?,?,?,?)",(f"Response {index+1}","From Chat",item["content"],0));st.toast("Saved to Prompt Library")
     st.session_state.composer = st.text_area("Composer", value=st.session_state.composer, height=110, placeholder="Write or load a prompt template...")
     if "stream_job" not in st.session_state: st.session_state.stream_job = None

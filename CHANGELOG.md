@@ -99,3 +99,9 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 - Removed forced rerun after successful streaming completion.
 - Corrected backup version metadata and Knowledge label encoding.
 - Added lifecycle and release regression tests.
+
+
+## v7.9.6: Focused Workspace
+- Searchable, compact conversation history.
+- Progressive-disclosure response actions.
+- Refined sidebar and chat visual hierarchy.

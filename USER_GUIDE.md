@@ -45,3 +45,7 @@ Use Save, Download and Reuse directly below an assistant response. Open the More
 
 ### Reliable generation in v7.9.5
 Each Chat request has a unique request ID. PeaBox ignores stale generations and persists a completed assistant response once. If a stream is interrupted, partial text is retained where available.
+
+
+### Focused workspace in v7.9.6
+Use the sidebar search and conversation selector to move between chats. Open the compact Actions menu below an assistant answer for save, download, reuse, branch, edit and prompt-library actions.

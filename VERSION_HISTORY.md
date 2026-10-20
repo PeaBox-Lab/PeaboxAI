@@ -95,3 +95,9 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 ### v7.9.5: Reliable Generation
 - Added request-scoped generation ownership, stale-stream rejection and idempotent completion.
 - Corrected stop finalisation, release version metadata and Knowledge source labels.
+
+
+### v7.9.6: Focused Workspace
+- Modernised chat history with a searchable conversation selector.
+- Consolidated response controls into one compact Actions menu.
+- Refined spacing, borders and visual hierarchy.
