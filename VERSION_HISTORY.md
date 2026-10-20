@@ -101,3 +101,7 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 - Modernised chat history with a searchable conversation selector.
 - Consolidated response controls into one compact Actions menu.
 - Refined spacing, borders and visual hierarchy.
+
+### v7.9.7: Natural Chat and Action Hierarchy
+- Native Enter-to-send chat input and quiet overflow response actions.
+- Added UX audit, expanded roadmap and regression coverage.

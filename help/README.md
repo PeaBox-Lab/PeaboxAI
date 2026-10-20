@@ -21,3 +21,4 @@
 - [19 Navigation And Response Actions](19_NAVIGATION_AND_RESPONSE_ACTIONS.md)
 - [20 Generation Lifecycle](20_GENERATION_LIFECYCLE.md)
 - [21 Focused Ux](21_FOCUSED_UX.md)
+- [22 Natural Chat Actions](22_NATURAL_CHAT_ACTIONS.md)

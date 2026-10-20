@@ -15,7 +15,7 @@ from storage import (
     load_messages, new_conversation, update_conversation, init_v7, rows, run
 )
 
-st.set_page_config(page_title="PeaBox AI Workbench v7.9.6", page_icon="🟣", layout="wide")
+st.set_page_config(page_title="PeaBox AI Workbench v7.9.7", page_icon="🟣", layout="wide")
 BOOTSTRAP_STATUS=initialise_database()
 st.markdown("""<style>
 :root{--pb-accent:#7357d9;--pb-soft:rgba(115,87,217,.10);--pb-border:rgba(128,128,128,.18)}
@@ -30,8 +30,8 @@ st.markdown("""<style>
 .pb-history-label{font-size:.68rem;font-weight:650;opacity:.55;text-transform:uppercase;letter-spacing:.08em;margin:.35rem 0 .15rem}
 .pb-actions-label{font-size:.68rem;opacity:.48;margin:.1rem 0 .15rem;text-transform:uppercase;letter-spacing:.05em}
 .stChatMessage{padding-bottom:.25rem}
-.stChatMessage [data-testid="stPopover"] button{min-height:1.8rem!important;padding:.2rem .55rem!important;border-radius:999px!important;font-size:.75rem!important;opacity:.72;box-shadow:none!important}
-.stChatMessage [data-testid="stPopover"] button:hover{opacity:1;background:var(--pb-soft)}
+.stChatMessage [data-testid="stPopover"]>button{min-height:1.65rem!important;width:2rem!important;padding:.05rem .35rem!important;border:0!important;background:transparent!important;border-radius:999px!important;font-size:1rem!important;opacity:.48;box-shadow:none!important}
+.stChatMessage [data-testid="stPopover"]>button:hover{opacity:1;background:var(--pb-soft)!important}
 [data-testid="stTabs"] button{font-size:.86rem}
 button[kind="primary"]{box-shadow:none}
 </style>""",unsafe_allow_html=True)
@@ -79,7 +79,7 @@ prompts = rows("SELECT * FROM prompts ORDER BY favorite DESC,title")
 
 with st.sidebar:
     st.markdown('<div class="pb-brand">🟣 PeaBox AI</div>',unsafe_allow_html=True)
-    st.markdown('<div class="pb-version">v7.9.6 · Focused workspace</div>',unsafe_allow_html=True)
+    st.markdown('<div class="pb-version">v7.9.7 · Natural chat</div>',unsafe_allow_html=True)
     left,right=st.columns([4,1])
     if left.button("＋ New conversation",type="primary",use_container_width=True):
         st.session_state.conversation_id=new_conversation();st.rerun()
@@ -176,21 +176,21 @@ with chat_tab:
         with st.chat_message(item["role"]):
             st.markdown(item["content"])
             if item["role"] == "assistant":
-                with st.popover("Actions  ·  Save, reuse, download",help="Response actions"):
-                    if st.button("Save as artifact",key=f"artifact-{index}",use_container_width=True):
+                with st.popover("•••",help="More actions for this response"):
+                    st.caption("Response actions")
+                    if st.button("📌 Save to Artifacts",key=f"artifact-{index}",use_container_width=True):
                         save_artifact(item["content"]);st.toast("Saved to Artifacts")
-                    st.download_button("Download Markdown",item["content"],file_name=f"peabox-response-{index}.md",key=f"download-{index}",use_container_width=True)
-                    if st.button("Reuse in composer",key=f"reuse-{index}",use_container_width=True):
-                        st.session_state.composer=item["content"];st.rerun()
+                    if st.button("↗ Use as a new prompt",key=f"reuse-{index}",use_container_width=True):
+                        st.session_state.composer=item["content"];st.session_state.pop("chat_prompt",None);st.rerun()
+                    st.download_button("↓ Download Markdown",item["content"],file_name=f"peabox-response-{index}.md",key=f"download-{index}",use_container_width=True)
                     st.divider()
-                    if st.button("Branch conversation",key=f"branch-{index}",use_container_width=True):
+                    if st.button("⑂ Branch from here",key=f"branch-{index}",use_container_width=True):
                         st.session_state.conversation_id=create_branch(st.session_state.conversation_id);st.rerun()
-                    if st.button("Edit previous prompt",key=f"edit-{index}",use_container_width=True):
+                    if st.button("✎ Edit previous prompt",key=f"edit-{index}",use_container_width=True):
                         user_items=[m for m in messages[:index+1] if m["role"]=="user"]
-                        st.session_state.composer=user_items[-1]["content"] if user_items else "";st.rerun()
-                    if st.button("Save as prompt",key=f"saveprompt-{index}",use_container_width=True):
+                        st.session_state.composer=user_items[-1]["content"] if user_items else "";st.session_state.pop("chat_prompt",None);st.rerun()
+                    if st.button("＋ Add to Prompt Library",key=f"saveprompt-{index}",use_container_width=True):
                         run("INSERT INTO prompts(title,category,body,favorite) VALUES(?,?,?,?)",(f"Response {index+1}","From Chat",item["content"],0));st.toast("Saved to Prompt Library")
-    st.session_state.composer = st.text_area("Composer", value=st.session_state.composer, height=110, placeholder="Write or load a prompt template...")
     if "stream_job" not in st.session_state: st.session_state.stream_job = None
     if "stream_partial" not in st.session_state: st.session_state.stream_partial = ""
     if "stream_started" not in st.session_state: st.session_state.stream_started = 0.0
@@ -198,9 +198,13 @@ with chat_tab:
     if "last_completed_response" not in st.session_state: st.session_state.last_completed_response = ""
 
     active = st.session_state.stream_job is not None
-    send = st.button("Send", type="primary", disabled=active or not st.session_state.composer.strip() or not model_name)
-    if send:
-        user_prompt = st.session_state.composer.strip()
+    if st.session_state.composer:
+        st.session_state["chat_prompt"] = st.session_state.composer
+        st.session_state.composer = ""
+    submitted_prompt = st.chat_input("Message PeaBox AI",key="chat_prompt",disabled=active or not model_name)
+    st.caption("Enter to send · Shift+Enter for a new line")
+    if submitted_prompt:
+        user_prompt = submitted_prompt.strip()
         try:
             selected_attachments=[a for a in attachments(st.session_state.conversation_id) if a["included"]]
             combined=user_prompt+"".join(f"\n\n===== ATTACHMENT: {a['name']} =====\n{a['content']}" for a in selected_attachments);images=[]
@@ -238,7 +242,7 @@ with chat_tab:
             session=GenerationSession(st.session_state.conversation_id,provider,model_name)
             st.session_state.generation_session=session
             st.session_state.stream_job={"request_id":session.request_id,"conversation_id":st.session_state.conversation_id,"provider":provider,"model":model_name,"messages":outgoing,"images":images,"settings":request_settings,"key":provider_key(provider),"input_chars":len(combined),"knowledge":knowledge_names}
-            st.session_state.stream_partial="";st.session_state.stream_started=time.perf_counter();st.session_state.composer="";st.rerun()
+            st.session_state.stream_partial="";st.session_state.stream_started=time.perf_counter();st.session_state.composer="";st.session_state.pop("chat_prompt",None);st.rerun()
         except Exception as exc: st.error(f"Could not start stream: {exc}")
 
     if st.session_state.stream_job:

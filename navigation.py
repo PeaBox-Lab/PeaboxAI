@@ -31,7 +31,7 @@ NAV_GROUPS = [
 def render_sidebar(active: str = ""):
     with st.sidebar:
         st.markdown("### 🟣 PeaBox AI")
-        st.caption("v7.9.6 · Focused UX")
+        st.caption("v7.9.7 · Natural Chat")
         st.page_link("app.py", label="＋ New Chat / Home", icon="🏠")
         st.divider()
         for idx,(group,items) in enumerate(NAV_GROUPS):

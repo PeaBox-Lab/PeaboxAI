@@ -49,3 +49,6 @@ Each Chat request has a unique request ID. PeaBox ignores stale generations and 
 
 ### Focused workspace in v7.9.6
 Use the sidebar search and conversation selector to move between chats. Open the compact Actions menu below an assistant answer for save, download, reuse, branch, edit and prompt-library actions.
+
+### Chat input in v7.9.7
+Press Enter to send and Shift+Enter to add a line. Open the three-dot menu below an answer for response actions.
