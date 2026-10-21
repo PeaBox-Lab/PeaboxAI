@@ -14,3 +14,6 @@ pytest>=8.0
 ruff>=0.7
 bandit>=1.7
 pip-audit>=2.7
+
+playwright>=1.48,<2
+beautifulsoup4>=4.12,<5

@@ -112,3 +112,7 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 ### v7.9.9: Release Candidate Hardening
 - Added release validation, provider contract regression tests and privacy-safe diagnostics/support bundles.
 - Preserved the complete v7.9.8 feature set without introducing experimental browser research into the stable baseline.
+
+### v7.10.0: Integrated Local Browser Research
+- Unified API, local-browser, direct-URL and manual research.
+- Added safe source collection, synthesis, persistence, Chat handoff, Knowledge save and export.

@@ -1,40 +1,54 @@
 from navigation import render_sidebar
-import io,json,keyring,streamlit as st
-from docx import Document
-from attachments import extract_uploaded_file
+import json,keyring,streamlit as st
 from providers import PROVIDER_PRESETS,chat
-from research import *
+from research import search_tavily,search_brave,search_searxng,manual_sources,dedupe,report_prompt
+from browser_research import LocalBrowserResearch,build_context
 from storage import *
-st.set_page_config(page_title='Research | PeaBox',page_icon='🔬',layout='wide');init_db();init_v7();init_v72();st.title('Research Mode v7.3');st.caption('Provider-independent research: Tavily, Brave Search, SearXNG or manual/local sources.')
-render_sidebar('Research')
-config=load_config();enabled=[p for p in PROVIDER_PRESETS if config.get('providers',{}).get(p,{}).get('enabled',True)];ws=rows('SELECT * FROM workspaces ORDER BY name');tkey=keyring.get_password('PeaBoxStreamlitLLM','Tavily') or '';bkey=keyring.get_password('PeaBoxStreamlitLLM','Brave') or '';searx=config.get('research',{}).get('searxng_url','');available=['Manual / Knowledge']+(['Tavily'] if tkey else [])+(['Brave Search'] if bkey else [])+(['SearXNG'] if searx else [])
-a,b,c,d=st.columns(4);wid=a.selectbox('Workspace',[w['id'] for w in ws],format_func=lambda x:next(w['name'] for w in ws if w['id']==x));search_provider=b.selectbox('Search source',available);provider=c.selectbox('Synthesis provider',enabled);pcfg=dict(config.get('providers',{}).get(provider,{}));model=d.text_input('Synthesis model',pcfg.get('default_model',''));q=st.text_area('Research question',height=110)
-x,y,z=st.columns(3);limit=x.slider('Maximum sources',3,12,6);tr=y.selectbox('Time range',['all','day','week','month','year']);report_depth=z.select_slider('Report depth',['Concise','Detailed','Deep'],value='Detailed')
-manual='';uploads=[]
-if search_provider=='Tavily':
- depth=st.selectbox('Tavily search depth',['basic','advanced'],index=1);inc,exc=st.columns(2);include=inc.text_input('Include domains');exclude=exc.text_input('Exclude domains')
-elif search_provider=='Manual / Knowledge':
- st.info('No search API is required. Use workspace Knowledge, uploaded files, pasted source text, or any combination.')
- manual=st.text_area('Paste sources',height=180,placeholder='Source title\nhttps://source-url\nRelevant source text\n\n---\n\nNext source...');uploads=st.file_uploader('Add research files',accept_multiple_files=True)
-if st.button('Run full research',type='primary',disabled=not q.strip() or not model.strip()):
+st.set_page_config(page_title='Research | PeaBox',page_icon='🔬',layout='wide');init_db();init_v7();init_v72();render_sidebar('Research')
+st.title('Research')
+st.caption('One research workspace for APIs, local Chromium, direct URLs, and your own source material.')
+config=load_config(); enabled=[p for p in PROVIDER_PRESETS if config.get('providers',{}).get(p,{}).get('enabled',True)]
+ws=rows('SELECT * FROM workspaces ORDER BY name'); wid=st.selectbox('Workspace',[w['id'] for w in ws],format_func=lambda x:next(w['name'] for w in ws if w['id']==x))
+tkey=keyring.get_password('PeaBoxStreamlitLLM','Tavily') or ''; bkey=keyring.get_password('PeaBoxStreamlitLLM','Brave') or ''; searx=config.get('research',{}).get('searxng_url','')
+available=['Auto','Local Browser','Direct URLs','Manual / Knowledge']+(['Tavily'] if tkey else [])+(['Brave Search'] if bkey else [])+(['SearXNG'] if searx else [])
+a,b,c=st.columns(3); source=a.selectbox('Research source',available); depth=b.selectbox('Depth',['Quick','Balanced','Deep'],index=1); limit=c.slider('Maximum sources',1,10,5)
+query=st.text_area('Research question',height=100,placeholder='What should PeaBox investigate?')
+manual='';urls=''
+if source=='Direct URLs':urls=st.text_area('URLs, one per line')
+elif source=='Manual / Knowledge':manual=st.text_area('Paste source text; separate sources with ---',height=180)
+with st.expander('Advanced browser settings'):
+ visible=st.toggle('Show browser',False); timeout=st.slider('Page timeout',5,30,15)
+provider=st.selectbox('Synthesis provider',enabled);pcfg=dict(config.get('providers',{}).get(provider,{}));model=st.text_input('Synthesis model',pcfg.get('default_model',''))
+if st.button('Research and synthesise',type='primary',disabled=not query.strip()):
  try:
-  with st.status('Research in progress...',expanded=True) as status:
-   status.write('Collecting evidence...')
-   if search_provider=='Tavily':results=search_tavily(tkey,q,depth,limit,'general',clean_domains(include),clean_domains(exclude),tr)
-   elif search_provider=='Brave Search':results=search_brave(bkey,q,limit,tr)
-   elif search_provider=='SearXNG':results=search_searxng(searx,q,limit,tr)
-   else:
-    results=manual_sources(manual)
-    for u in uploads or []:results.append({'title':u.name,'url':'','content':extract_uploaded_file(u)[:50000],'published_date':''})
-    for kd in rows('SELECT name,content FROM knowledge WHERE workspace_id=?',(wid,)):results.append({'title':'Workspace Knowledge: '+kd['name'],'url':'','content':kd['content'][:50000],'published_date':''})
-   results=dedupe(results)[:limit]
-   if not results:raise RuntimeError('No evidence is available. Add manual sources/files/knowledge or configure a search provider.')
-   status.write(f'Collected {len(results)} unique evidence sources. Synthesizing...');settings=dict(pcfg);settings.update(use_defaults=True,reasoning='Default');answer,_=chat(provider,model,[{'role':'user','content':report_prompt(q,results,report_depth)}],[],settings,keyring.get_password('PeaBoxStreamlitLLM',provider) or '');cited,invalid=citation_issues(answer,len(results));opts={'search_provider':search_provider,'limit':limit,'time_range':tr,'report_depth':report_depth};save_research_v72(wid,q,provider,model,opts,results,answer,{'used':cited,'invalid':invalid});run('INSERT INTO artifacts(conversation_id,title,kind,content,created_at) VALUES(?,?,?,?,?)',(None,'Research - '+q[:60],'research',answer,now()));status.update(label='Research complete',state='complete',expanded=False);st.session_state.latest_research={'question':q,'report':answer,'sources':results,'invalid':invalid,'provider':search_provider}
+  chosen=source
+  if source=='Auto': chosen='Tavily' if tkey else 'Local Browser'
+  if chosen=='Tavily': results=search_tavily(tkey,query,max_results=limit)
+  elif chosen=='Brave Search': results=search_brave(bkey,query,max_results=limit)
+  elif chosen=='SearXNG': results=search_searxng(searx,query,max_results=limit)
+  elif chosen=='Manual / Knowledge': results=manual_sources(manual)
+  else:
+   direct=[x.strip() for x in urls.splitlines() if x.strip()] if chosen=='Direct URLs' else None
+   src=LocalBrowserResearch(headless=not visible,timeout_ms=timeout*1000,page_limit=limit).research(query,depth,direct)
+   results=[{'title':x.title,'url':x.url,'content':x.text,'published_date':x.retrieved_at} for x in src]
+  results=dedupe(results)[:limit]
+  if not results:st.warning('No usable sources were collected.');st.stop()
+  prompt=report_prompt(query,results,depth)
+  answer=chat(provider,model,[{'role':'user','content':prompt}],[],pcfg,keyring.get_password('PeaBoxStreamlitLLM',provider) or '')
+  if not isinstance(answer,str):answer=''.join(str(x) for x in answer)
+  st.session_state['research_results']=results;st.session_state['research_report']=answer
+  run('CREATE TABLE IF NOT EXISTS research_runs_v710(id INTEGER PRIMARY KEY AUTOINCREMENT,workspace_id INTEGER,query TEXT,source TEXT,report TEXT,sources_json TEXT,created_at TEXT)')
+  run('INSERT INTO research_runs_v710(workspace_id,query,source,report,sources_json,created_at) VALUES(?,?,?,?,?,?)',(wid,query,chosen,answer,json.dumps(results),now()))
  except Exception as exc:st.error(f'Research failed: {exc}')
-r=st.session_state.get('latest_research')
-if r:
- st.success(f"Research source: {r['provider']}");
- if r['invalid']:st.warning('Invalid citation numbers: '+', '.join(map(str,r['invalid'])))
- st.markdown(r['report']);st.subheader('Evidence used')
- for i,s in enumerate(r['sources'],1):st.markdown(f"**[{i}] {s['title']}**  \n{s.get('url','')}  \n{s.get('content','')[:600]}")
- doc=Document();doc.add_heading('PeaBox Research Report',0);doc.add_paragraph(r['question']);doc.add_paragraph(r['report']);bio=io.BytesIO();doc.save(bio);a,b,c=st.columns(3);a.download_button('Markdown',r['report'],file_name='peabox-research.md');b.download_button('Word',bio.getvalue(),file_name='peabox-research.docx');c.download_button('Sources JSON',json.dumps(r['sources'],indent=2),file_name='peabox-sources.json')
+if st.session_state.get('research_report'):
+ st.subheader('Research report');st.markdown(st.session_state.research_report)
+ report=st.session_state.research_report;results=st.session_state.research_results
+ x,y,z=st.columns(3)
+ if x.button('Use in Chat',use_container_width=True):st.session_state.composer=f"Research question: {query}\n\n{report}";st.switch_page('app.py')
+ if y.button('Save to Knowledge',use_container_width=True):run('INSERT INTO knowledge(workspace_id,name,content) VALUES(?,?,?)',(wid,f'Research: {query[:70]}',report));st.toast('Saved to Knowledge')
+ z.download_button('Export Markdown',report,file_name='peabox-research.md',use_container_width=True)
+ st.subheader('Sources')
+ for i,r in enumerate(results,1):
+  with st.expander(f"{i}. {r.get('title','Source')}"):
+   if r.get('url'):st.link_button('Open source',r['url'])
+   st.write(r.get('content','')[:4000])
