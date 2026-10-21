@@ -55,3 +55,6 @@ Press Enter to send and Shift+Enter to add a line. Open the three-dot menu below
 
 ### Accessibility in v7.9.8
 Keyboard focus is visibly highlighted, reduced-motion preferences are respected, and the main workspace adapts for narrower browser widths.
+
+### Diagnostics in v7.9.9
+v7.9.9 includes privacy-safe diagnostic and support-bundle primitives for troubleshooting environment and startup issues. Credentials and conversation content are excluded by design.

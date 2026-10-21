@@ -112,3 +112,7 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 
 ## v7.9.8
 - Added accessibility and responsive UX hardening plus tests and documentation.
+
+## v7.9.9: Release Candidate Hardening
+- Added release validator, provider-contract tests and diagnostics/support bundle primitives.
+- Updated roadmap for a fully integrated v7.10.0 Unified Research release.
