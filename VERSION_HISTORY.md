@@ -105,3 +105,6 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 ### v7.9.7: Natural Chat and Action Hierarchy
 - Native Enter-to-send chat input and quiet overflow response actions.
 - Added UX audit, expanded roadmap and regression coverage.
+
+### v7.9.8: Accessibility & Visual QA
+- Keyboard-visible focus, reduced motion, responsive safeguards and accessibility regression coverage.

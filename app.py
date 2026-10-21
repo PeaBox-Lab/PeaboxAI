@@ -15,7 +15,7 @@ from storage import (
     load_messages, new_conversation, update_conversation, init_v7, rows, run
 )
 
-st.set_page_config(page_title="PeaBox AI Workbench v7.9.7", page_icon="🟣", layout="wide")
+st.set_page_config(page_title="PeaBox AI Workbench v7.9.8", page_icon="🟣", layout="wide")
 BOOTSTRAP_STATUS=initialise_database()
 st.markdown("""<style>
 :root{--pb-accent:#7357d9;--pb-soft:rgba(115,87,217,.10);--pb-border:rgba(128,128,128,.18)}
@@ -34,6 +34,9 @@ st.markdown("""<style>
 .stChatMessage [data-testid="stPopover"]>button:hover{opacity:1;background:var(--pb-soft)!important}
 [data-testid="stTabs"] button{font-size:.86rem}
 button[kind="primary"]{box-shadow:none}
+*:focus-visible{outline:3px solid #7c5cff!important;outline-offset:2px!important}
+@media (max-width: 900px){.block-container{padding-left:1rem;padding-right:1rem;max-width:100%}[data-testid="column"]{min-width:0!important}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>""",unsafe_allow_html=True)
 
 
@@ -79,7 +82,7 @@ prompts = rows("SELECT * FROM prompts ORDER BY favorite DESC,title")
 
 with st.sidebar:
     st.markdown('<div class="pb-brand">🟣 PeaBox AI</div>',unsafe_allow_html=True)
-    st.markdown('<div class="pb-version">v7.9.7 · Natural chat</div>',unsafe_allow_html=True)
+    st.markdown('<div class="pb-version">v7.9.8 · Accessible UX</div>',unsafe_allow_html=True)
     left,right=st.columns([4,1])
     if left.button("＋ New conversation",type="primary",use_container_width=True):
         st.session_state.conversation_id=new_conversation();st.rerun()
@@ -178,18 +181,18 @@ with chat_tab:
             if item["role"] == "assistant":
                 with st.popover("•••",help="More actions for this response"):
                     st.caption("Response actions")
-                    if st.button("📌 Save to Artifacts",key=f"artifact-{index}",use_container_width=True):
+                    if st.button("Save to Artifacts",key=f"artifact-{index}",use_container_width=True):
                         save_artifact(item["content"]);st.toast("Saved to Artifacts")
-                    if st.button("↗ Use as a new prompt",key=f"reuse-{index}",use_container_width=True):
+                    if st.button("Use as a new prompt",key=f"reuse-{index}",use_container_width=True):
                         st.session_state.composer=item["content"];st.session_state.pop("chat_prompt",None);st.rerun()
-                    st.download_button("↓ Download Markdown",item["content"],file_name=f"peabox-response-{index}.md",key=f"download-{index}",use_container_width=True)
+                    st.download_button("Download Markdown",item["content"],file_name=f"peabox-response-{index}.md",key=f"download-{index}",use_container_width=True)
                     st.divider()
-                    if st.button("⑂ Branch from here",key=f"branch-{index}",use_container_width=True):
+                    if st.button("Branch from here",key=f"branch-{index}",use_container_width=True):
                         st.session_state.conversation_id=create_branch(st.session_state.conversation_id);st.rerun()
-                    if st.button("✎ Edit previous prompt",key=f"edit-{index}",use_container_width=True):
+                    if st.button("Edit previous prompt",key=f"edit-{index}",use_container_width=True):
                         user_items=[m for m in messages[:index+1] if m["role"]=="user"]
                         st.session_state.composer=user_items[-1]["content"] if user_items else "";st.session_state.pop("chat_prompt",None);st.rerun()
-                    if st.button("＋ Add to Prompt Library",key=f"saveprompt-{index}",use_container_width=True):
+                    if st.button("Add to Prompt Library",key=f"saveprompt-{index}",use_container_width=True):
                         run("INSERT INTO prompts(title,category,body,favorite) VALUES(?,?,?,?)",(f"Response {index+1}","From Chat",item["content"],0));st.toast("Saved to Prompt Library")
     if "stream_job" not in st.session_state: st.session_state.stream_job = None
     if "stream_partial" not in st.session_state: st.session_state.stream_partial = ""

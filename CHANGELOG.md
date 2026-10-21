@@ -109,3 +109,6 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 ## v7.9.7: Natural Chat and Action Hierarchy
 - Replaced the manual composer/Send control with native chat input.
 - Consolidated six response actions into one overflow menu.
+
+## v7.9.8
+- Added accessibility and responsive UX hardening plus tests and documentation.

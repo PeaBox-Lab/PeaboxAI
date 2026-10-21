@@ -1,8 +1,8 @@
-# PeaBox AI Workbench v7.9.7
+# PeaBox AI Workbench v7.9.8
 
 A local-first, multi-provider Streamlit workspace for local, remote and cloud LLMs.
 
-## v7.9.7 Reliability Release
+## v7.9.8 Reliability Release
 - Single-owner generation sessions with unique request IDs.
 - Stale request and late-chunk rejection.
 - Idempotent assistant-response persistence.
@@ -16,7 +16,7 @@ A local-first, multi-provider Streamlit workspace for local, remote and cloud LL
 On Windows, double-click `run_windows.bat`, or run `streamlit run app.py`. Application data remains under `%USERPROFILE%\.peabox_streamlit_llm`. Credentials remain outside release archives.
 
 ## Documentation
-See `USER_GUIDE.md`, `FEATURES.md`, `CHANGELOG.md`, `VERSION_HISTORY.md`, `ROADMAP.md`, `RELEASE_NOTES_v7.9.7.md`, and `help/`.
+See `USER_GUIDE.md`, `FEATURES.md`, `CHANGELOG.md`, `VERSION_HISTORY.md`, `ROADMAP.md`, `RELEASE_NOTES_v7.9.8.md`, and `help/`.
 
 ## Focused UX
 Conversation history is now searchable and compact. Secondary answer actions are grouped into one quiet Actions menu so responses remain the visual focus.

@@ -22,3 +22,4 @@
 - [20 Generation Lifecycle](20_GENERATION_LIFECYCLE.md)
 - [21 Focused Ux](21_FOCUSED_UX.md)
 - [22 Natural Chat Actions](22_NATURAL_CHAT_ACTIONS.md)
+- [23 Accessibility Responsive](23_ACCESSIBILITY_RESPONSIVE.md)

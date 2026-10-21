@@ -52,3 +52,6 @@ Use the sidebar search and conversation selector to move between chats. Open the
 
 ### Chat input in v7.9.7
 Press Enter to send and Shift+Enter to add a line. Open the three-dot menu below an answer for response actions.
+
+### Accessibility in v7.9.8
+Keyboard focus is visibly highlighted, reduced-motion preferences are respected, and the main workspace adapts for narrower browser widths.
