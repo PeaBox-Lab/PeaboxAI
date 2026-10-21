@@ -9,6 +9,6 @@ def test_focused_chat_ux_is_preserved_in_later_release():
 
 def test_current_version_supersedes_v796():
  root=Path(__file__).parents[1]
- assert 'v7.9.9' in (root/'app.py').read_text()
- assert "VERSION='7.9.9'" in (root/'reliability.py').read_text()
- assert 'v7.9.9' in (root/'navigation.py').read_text()
+ assert 'v7.11.0' in (root/'app.py').read_text()
+ assert "VERSION='7.11.0'" in (root/'reliability.py').read_text()
+ assert 'v7.11.0' in (root/'navigation.py').read_text()
