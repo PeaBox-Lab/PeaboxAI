@@ -32,6 +32,10 @@
 - RELEASE_CHECKLIST_v7.9.9.md
 - UPGRADE_GUIDE_v7.9.9.md
 - help/24_DIAGNOSTICS_SUPPORT.md
-
-## v7.11.0
-Research Intelligence adds multi-query planning, reranking, evidence-gap detection, claim-evidence mapping and durable source passages.
+- RELEASE_NOTES_v7.12.0.md
+- RELEASE_CHECKLIST_v7.12.0.md
+- ADDITIONS_v7.12.0.md
+- IMPROVEMENTS_v7.12.0.md
+- UPGRADE_GUIDE_v7.12.0.md
+- KNOWN_ISSUES_v7.12.0.md
+- help/26_KNOWLEDGE_INTELLIGENCE.md

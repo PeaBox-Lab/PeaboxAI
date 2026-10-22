@@ -7,4 +7,4 @@ def test_action_hierarchy():
  assert 'with st.popover("•••"' in APP
  for label in ['Save to Artifacts','Use as a new prompt','Download Markdown','Branch from here','Edit previous prompt','Add to Prompt Library']: assert label in APP
 def test_version():
- assert 'v7.11.0' in APP and "VERSION='7.11.0'" in (ROOT/'reliability.py').read_text()
+ assert 'v7.12.0' in APP and "VERSION='7.12.0'" in (ROOT/'reliability.py').read_text()

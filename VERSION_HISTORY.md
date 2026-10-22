@@ -116,6 +116,8 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 ### v7.10.0: Integrated Local Browser Research
 - Unified API, local-browser, direct-URL and manual research.
 - Added safe source collection, synthesis, persistence, Chat handoff, Knowledge save and export.
+## v7.11.0: Research Intelligence
+- Added research planning, reranking, evidence-gap and claim mapping foundations.
 
-## v7.11.0
-Research Intelligence adds multi-query planning, reranking, evidence-gap detection, claim-evidence mapping and durable source passages.
+## v7.12.0: Knowledge Intelligence
+- Added persistent Knowledge catalog, fingerprints, lifecycle visibility, statistics, duplicate detection and catalog search/refresh.

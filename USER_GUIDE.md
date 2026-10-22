@@ -59,5 +59,5 @@ Keyboard focus is visibly highlighted, reduced-motion preferences are respected,
 ### Diagnostics in v7.9.9
 v7.9.9 includes privacy-safe diagnostic and support-bundle primitives for troubleshooting environment and startup issues. Credentials and conversation content are excluded by design.
 
-## v7.11.0
-Research Intelligence adds multi-query planning, reranking, evidence-gap detection, claim-evidence mapping and durable source passages.
+## Knowledge Intelligence in v7.12.0
+Open Context & Knowledge. Select a Workspace, inspect Knowledge statistics and document lifecycle states, search the catalog, and use Refresh Knowledge catalog after ingestion or document changes. Exact duplicate content is identified using SHA-256 fingerprints.

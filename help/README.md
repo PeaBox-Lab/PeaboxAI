@@ -24,6 +24,4 @@
 - [22 Natural Chat Actions](22_NATURAL_CHAT_ACTIONS.md)
 - [23 Accessibility Responsive](23_ACCESSIBILITY_RESPONSIVE.md)
 - [24 Diagnostics Support](24_DIAGNOSTICS_SUPPORT.md)
-
-## v7.11.0
-Research Intelligence adds multi-query planning, reranking, evidence-gap detection, claim-evidence mapping and durable source passages.
+- [26 Knowledge Intelligence](26_KNOWLEDGE_INTELLIGENCE.md)
