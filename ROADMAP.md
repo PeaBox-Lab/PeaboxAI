@@ -8,3 +8,6 @@ Typed Tool Registry, scoped permissions, sandbox workers, approvals, plugin SDK 
 
 ## Historical milestones
 v7.9.9 release hardening. v7.10.0 integrated browser research. v7.11.0 Research Intelligence. v7.12.0 Knowledge Intelligence.
+
+## v7.13.1 UX hardening
+Responsive testing, keyboard navigation, universal attachment menu, inline Knowledge selector and provider health indicators.

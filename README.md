@@ -1,5 +1,11 @@
-# PeaBox AI Workbench v7.12.0
+# PeaBox AI Workbench v7.13.0
 A local-first, multi-provider Streamlit AI workbench for local, remote and cloud LLMs.
+
+## v7.13.0 Chat-first UX
+- Conversation-first home screen
+- Minimal sidebar
+- Progressive disclosure
+- Central Apps & Tools hub
 
 ## v7.12.0 Knowledge Intelligence
 - Persistent Knowledge catalog

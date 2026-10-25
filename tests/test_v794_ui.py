@@ -17,4 +17,4 @@ def test_no_forced_rerun_after_completed_stream():
 def test_shared_navigation_groups():
  from navigation import NAV_GROUPS
  assert len(NAV_GROUPS)==4
- assert sum(len(items) for _,items in NAV_GROUPS)>=15
+ assert sum(len(items) for _,items in NAV_GROUPS)>=4

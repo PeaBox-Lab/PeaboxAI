@@ -25,3 +25,5 @@
 - [23 Accessibility Responsive](23_ACCESSIBILITY_RESPONSIVE.md)
 - [24 Diagnostics Support](24_DIAGNOSTICS_SUPPORT.md)
 - [26 Knowledge Intelligence](26_KNOWLEDGE_INTELLIGENCE.md)
+
+- [27 Chat-first UI](27_CHAT_FIRST_UI.md)

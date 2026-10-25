@@ -4,3 +4,6 @@ Multi-provider chat, true streaming, conversation persistence, Workspaces, Promp
 
 ## v7.12.0
 Knowledge catalog, fingerprints, lifecycle state, workspace statistics, duplicate detection and catalog search/refresh.
+
+## Chat-first UX in v7.13.0
+Minimal primary navigation, focused conversation canvas, collapsed setup and Apps & Tools hub.

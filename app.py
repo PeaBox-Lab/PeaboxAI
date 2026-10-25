@@ -15,7 +15,7 @@ from storage import (
     load_messages, new_conversation, update_conversation, init_v7, rows, run
 )
 
-st.set_page_config(page_title="PeaBox AI Workbench v7.12.0", page_icon="🟣", layout="wide")
+st.set_page_config(page_title="PeaBox AI v7.13.0", page_icon="🟣", layout="wide")
 BOOTSTRAP_STATUS=initialise_database()
 st.markdown("""<style>
 :root{--pb-accent:#7357d9;--pb-soft:rgba(115,87,217,.10);--pb-border:rgba(128,128,128,.18)}
@@ -37,6 +37,17 @@ button[kind="primary"]{box-shadow:none}
 *:focus-visible{outline:3px solid #7c5cff!important;outline-offset:2px!important}
 @media (max-width: 900px){.block-container{padding-left:1rem;padding-right:1rem;max-width:100%}[data-testid="column"]{min-width:0!important}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+.pb-chat-heading{font-size:2.05rem;font-weight:760;letter-spacing:-.04em;text-align:center;margin-top:1rem}
+.pb-chat-subtitle{text-align:center;opacity:.58;margin:.15rem 0 1.35rem}
+.pb-nav-label{font-size:.67rem;font-weight:700;letter-spacing:.11em;opacity:.48;margin:.25rem 0 .4rem}
+[data-testid="stSidebar"] [data-testid="stPageLink"]{border-radius:.65rem;padding:.12rem .2rem}
+[data-testid="stSidebar"] [data-testid="stPageLink"]:hover{background:var(--pb-soft)}
+[data-testid="stTabs"] [data-baseweb="tab-list"]{justify-content:center;gap:.15rem;border-bottom:1px solid var(--pb-border)}
+[data-testid="stTabs"] button{font-size:.82rem;padding:.35rem .8rem}
+[data-testid="stChatInput"]{max-width:920px;margin:auto}
+[data-testid="stChatMessage"]{max-width:920px;margin-left:auto;margin-right:auto}
+[data-testid="stExpander"]{border-color:var(--pb-border);border-radius:.8rem}
 </style>""",unsafe_allow_html=True)
 
 
@@ -82,7 +93,7 @@ prompts = rows("SELECT * FROM prompts ORDER BY favorite DESC,title")
 
 with st.sidebar:
     st.markdown('<div class="pb-brand">🟣 PeaBox AI</div>',unsafe_allow_html=True)
-    st.markdown('<div class="pb-version">v7.12.0 · Integrated Research</div>',unsafe_allow_html=True)
+    st.markdown('<div class="pb-version">v7.13.0 · Chat-first</div>',unsafe_allow_html=True)
     left,right=st.columns([4,1])
     if left.button("＋ New conversation",type="primary",use_container_width=True):
         st.session_state.conversation_id=new_conversation();st.rerun()
@@ -100,43 +111,43 @@ with st.sidebar:
         active_conv=next((c for c in conversations if c["id"]==selected),None)
         if active_conv:st.caption("Current · "+active_conv["title"][:70])
     else:st.caption("No matching conversations")
-    st.caption("Use the grouped menu for tools and settings.")
+    st.caption("Your recent conversations stay one click away.")
 render_sidebar("Chat")
 
-st.title("PeaBox AI Workbench")
-st.caption("Workspace → Prompt → Knowledge → Model → Usage → Artifact")
+st.markdown('<div class="pb-chat-heading">PeaBox AI</div><div class="pb-chat-subtitle">What would you like to work on?</div>',unsafe_allow_html=True)
 
 if not enabled:
     st.error("No provider is enabled. Configure a provider in Settings & API Vault."); st.stop()
 
-c1,c2,c3 = st.columns(3)
-wid = c1.selectbox("Workspace", [w["id"] for w in workspaces], format_func=lambda x: next(w["name"] for w in workspaces if w["id"]==x))
-workspace = get_workspace(wid)
-preset_name = c2.selectbox("Preset", ["None"] + [p["name"] for p in presets])
-preset = next((p for p in presets if p["name"] == preset_name), None)
-prompt_id = c3.selectbox("Prompt template", [0] + [p["id"] for p in prompts], format_func=lambda x: "None" if x == 0 else next(p["title"] for p in prompts if p["id"]==x))
-if prompt_id and st.button("Load selected prompt into composer"):
-    st.session_state.composer = next(p["body"] for p in prompts if p["id"]==prompt_id)
+with st.expander("Chat setup", expanded=False):
+    c1,c2,c3 = st.columns(3)
+    wid = c1.selectbox("Workspace", [w["id"] for w in workspaces], format_func=lambda x: next(w["name"] for w in workspaces if w["id"]==x))
+    workspace = get_workspace(wid)
+    preset_name = c2.selectbox("Preset", ["None"] + [p["name"] for p in presets])
+    preset = next((p for p in presets if p["name"] == preset_name), None)
+    prompt_id = c3.selectbox("Prompt template", [0] + [p["id"] for p in prompts], format_func=lambda x: "None" if x == 0 else next(p["title"] for p in prompts if p["id"]==x))
+    if prompt_id and st.button("Load selected prompt into composer"):
+        st.session_state.composer = next(p["body"] for p in prompts if p["id"]==prompt_id)
 
-p1,p2,p3 = st.columns([1,1,1])
-default_provider = enabled[0]
-provider = p1.selectbox("Provider", enabled, index=enabled.index(default_provider))
-settings = dict(provider_configs.get(provider, {}))
-if provider != "SSH Ollama": settings.setdefault("base_url", PROVIDER_PRESETS[provider].get("base_url", ""))
+    p1,p2,p3 = st.columns([1,1,1])
+    default_provider = enabled[0]
+    provider = p1.selectbox("Provider", enabled, index=enabled.index(default_provider))
+    settings = dict(provider_configs.get(provider, {}))
+    if provider != "SSH Ollama": settings.setdefault("base_url", PROVIDER_PRESETS[provider].get("base_url", ""))
 
-if p2.button("Discover / refresh models", use_container_width=True):
-    try:
-        with st.spinner("Discovering models..."):
-            st.session_state.models[provider] = {m.id:m for m in discover_models(provider, settings, provider_key(provider))}
-        st.success(f"Found {len(st.session_state.models[provider])} model(s).")
-    except Exception as exc: st.error(f"Model discovery failed: {exc}")
-model_map = st.session_state.models.get(provider, {})
-if not model_map and settings.get("default_model"):
-    model_map = {settings["default_model"]: ModelInfo(settings["default_model"])}
-model_name = p3.selectbox("Model", list(model_map), disabled=not model_map)
-model_info = model_map.get(model_name, ModelInfo(model_name or ""))
+    if p2.button("Discover / refresh models", use_container_width=True):
+        try:
+            with st.spinner("Discovering models..."):
+                st.session_state.models[provider] = {m.id:m for m in discover_models(provider, settings, provider_key(provider))}
+            st.success(f"Found {len(st.session_state.models[provider])} model(s).")
+        except Exception as exc: st.error(f"Model discovery failed: {exc}")
+    model_map = st.session_state.models.get(provider, {})
+    if not model_map and settings.get("default_model"):
+        model_map = {settings["default_model"]: ModelInfo(settings["default_model"])}
+    model_name = p3.selectbox("Model", list(model_map), disabled=not model_map)
+    model_info = model_map.get(model_name, ModelInfo(model_name or ""))
 
-chat_tab, context_tab, controls_tab, manage_tab = st.tabs(["Chat", "Context", "Generation", "Manage"])
+chat_tab, context_tab, controls_tab, manage_tab = st.tabs(["Chat", "Context & files", "Advanced", "Conversation"])
 with context_tab:
     uploads = st.file_uploader("Add conversation attachments", accept_multiple_files=True)
     if uploads:
@@ -204,7 +215,7 @@ with chat_tab:
     if st.session_state.composer:
         st.session_state["chat_prompt"] = st.session_state.composer
         st.session_state.composer = ""
-    submitted_prompt = st.chat_input("Message PeaBox AI",key="chat_prompt",disabled=active or not model_name)
+    submitted_prompt = st.chat_input("Ask PeaBox anything",key="chat_prompt",disabled=active or not model_name)
     st.caption("Enter to send · Shift+Enter for a new line")
     if submitted_prompt:
         user_prompt = submitted_prompt.strip()

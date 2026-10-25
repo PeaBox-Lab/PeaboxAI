@@ -61,3 +61,6 @@ v7.9.9 includes privacy-safe diagnostic and support-bundle primitives for troubl
 
 ## Knowledge Intelligence in v7.12.0
 Open Context & Knowledge. Select a Workspace, inspect Knowledge statistics and document lifecycle states, search the catalog, and use Refresh Knowledge catalog after ingestion or document changes. Exact duplicate content is identified using SHA-256 fingerprints.
+
+## v7.13.0 navigation
+Start in Chat. Open Chat setup only when changing Workspace, prompt, provider or model. Use Apps & Tools for specialist model, output, memory and operational capabilities.

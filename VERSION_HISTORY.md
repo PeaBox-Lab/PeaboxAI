@@ -121,3 +121,6 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 
 ## v7.12.0: Knowledge Intelligence
 - Added persistent Knowledge catalog, fingerprints, lifecycle visibility, statistics, duplicate detection and catalog search/refresh.
+
+## v7.13.0
+Chat-first interface with progressive disclosure and consolidated access to advanced tools.
