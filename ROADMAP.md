@@ -1,3 +1,4 @@
+
 # Roadmap
 ## v7.12.1 Knowledge hardening
 Near-duplicate clustering, ingestion metadata, bulk stale-document actions and larger-corpus performance work.
@@ -11,3 +12,13 @@ v7.9.9 release hardening. v7.10.0 integrated browser research. v7.11.0 Research 
 
 ## v7.13.1 UX hardening
 Responsive testing, keyboard navigation, universal attachment menu, inline Knowledge selector and provider health indicators.
+
+## v7.14 Context Automation
+Automatic memory thresholds, smarter context selection, exact-token adapters, attachment truncation visibility and richer request preview.
+## v7.15 Knowledge workflows
+Near-duplicate clustering, bulk stale-document actions, source metadata and background indexing.
+
+## v7.14.1 Context hardening
+Token-adapter interface, better attachment truncation diagnostics and request preview polish.
+## v7.15 Knowledge workflows
+Near-duplicate clustering, bulk stale-document actions, source metadata and background indexing.

@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 def test_every_page_renders_shared_sidebar():

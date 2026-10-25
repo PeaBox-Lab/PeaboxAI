@@ -1,5 +1,20 @@
-# PeaBox AI Workbench v7.13.0
+
+# PeaBox AI Workbench v7.14.0
 A local-first, multi-provider Streamlit AI workbench for local, remote and cloud LLMs.
+
+## v7.14.0 Context Automation
+- Automatic memory thresholds
+- Smarter context selection
+- Configurable recent-turn retention
+- Optional request preview
+
+## v7.13.1 UX Hardening
+- Inline provider/model readiness
+- Inline Knowledge toggle
+- Universal context surface
+- Three-tab Chat layout
+- Responsive/touch hardening
+- Live Research Intelligence inspector
 
 ## v7.13.0 Chat-first UX
 - Conversation-first home screen

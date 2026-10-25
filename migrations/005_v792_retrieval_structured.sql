@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS knowledge_embeddings(
  id INTEGER PRIMARY KEY AUTOINCREMENT, workspace_id INTEGER NOT NULL, source_name TEXT NOT NULL,
  chunk_no INTEGER NOT NULL, content TEXT NOT NULL, embedding_json TEXT NOT NULL,

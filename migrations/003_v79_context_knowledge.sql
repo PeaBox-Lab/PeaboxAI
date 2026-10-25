@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS model_context_profiles(id INTEGER PRIMARY KEY AUTOINCREMENT,provider TEXT NOT NULL,model TEXT NOT NULL,context_window INTEGER NOT NULL DEFAULT 32768,reserved_output INTEGER NOT NULL DEFAULT 4096,count_method TEXT NOT NULL DEFAULT 'estimate',UNIQUE(provider,model));
 CREATE TABLE IF NOT EXISTS conversation_memories(id INTEGER PRIMARY KEY AUTOINCREMENT,conversation_id INTEGER UNIQUE NOT NULL,summary TEXT NOT NULL,through_message_id INTEGER,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS workspace_retrieval_settings(workspace_id INTEGER PRIMARY KEY,mode TEXT NOT NULL DEFAULT 'fts5',top_k INTEGER NOT NULL DEFAULT 6,embedding_provider TEXT,embedding_model TEXT,privacy_mode TEXT NOT NULL DEFAULT 'standard');

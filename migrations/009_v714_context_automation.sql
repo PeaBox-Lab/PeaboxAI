@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS context_automation_v714(workspace_id INTEGER PRIMARY KEY,auto_memory INTEGER NOT NULL DEFAULT 1,memory_threshold REAL NOT NULL DEFAULT 0.72,keep_recent INTEGER NOT NULL DEFAULT 6,request_preview INTEGER NOT NULL DEFAULT 0,updated_at TEXT NOT NULL);

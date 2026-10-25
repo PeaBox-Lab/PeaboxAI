@@ -1,3 +1,4 @@
+
 # Release Notes: v7.9.3 Stability & Navigation
 
 - Fixed Windows backup cleanup failure caused by lingering SQLite handles.

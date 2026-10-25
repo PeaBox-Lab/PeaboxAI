@@ -1,3 +1,4 @@
+
 # Known Issues and Boundaries: v7.9
 - Character-based token counts remain estimates unless an exact tokenizer is implemented.
 - Hybrid mode does not fabricate embeddings; v7.9 uses existing lexical retrieval architecture and fallback.

@@ -1,3 +1,4 @@
+
 # Accessibility & Visual QA Audit v7.9.8
 Implemented: visible keyboard focus, reduced-motion support, responsive safeguards below 900 px, text-first response action labels, retained native chat input and progressive-disclosure actions.
 

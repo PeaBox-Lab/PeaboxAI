@@ -1,3 +1,4 @@
+
 # Upgrade Guide v7.9.3 to v7.9.4
 1. Close PeaBox and all Streamlit processes.
 2. Extract v7.9.4 into a new empty folder.

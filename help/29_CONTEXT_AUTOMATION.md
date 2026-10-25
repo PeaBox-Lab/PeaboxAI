@@ -1,0 +1,2 @@
+# Context Automation v7.14.0
+Open Chat > Advanced. Enable Automatic memory when context grows, choose an activation threshold and how many recent messages remain verbatim. PeaBox uses an existing Conversation Memory summary only after the projected context reaches the threshold. Enable request preview to inspect selected history, Knowledge sources, attachments and projected token usage before sending. Original stored messages are never deleted.

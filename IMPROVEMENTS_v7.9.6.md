@@ -1,3 +1,4 @@
+
 # Improvements v7.9.6
 - Less prominent secondary controls.
 - Reduced sidebar visual noise.

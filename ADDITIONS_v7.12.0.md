@@ -1,3 +1,4 @@
+
 # Additions v7.12.0
 - Persistent Knowledge catalog.
 - SHA-256 content fingerprints.

@@ -1,3 +1,4 @@
+
 # v7.12.0 Release Checklist
 - [x] Migration 008 included.
 - [x] Compilation passes.

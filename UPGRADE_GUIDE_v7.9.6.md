@@ -1,3 +1,4 @@
+
 # Upgrade Guide: v7.9.5 to v7.9.6
 1. Create a verified backup.
 2. Extract v7.9.6 into a clean folder.

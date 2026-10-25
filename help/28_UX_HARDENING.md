@@ -1,0 +1,2 @@
+# UX Hardening v7.13.1
+Chat shows a compact provider/model, Knowledge and attachment status immediately above the composer. Use Chat setup only for provider/model changes. Use Context & files to toggle Workspace Knowledge and upload temporary conversation context. Advanced now includes generation and conversation-management controls. Research shows query planning, evidence gaps and claim-source mapping in its Research Intelligence inspector.

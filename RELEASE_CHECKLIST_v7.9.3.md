@@ -1,3 +1,4 @@
+
 # Release Checklist v7.9.3
 - [x] WinError 32 backup regression fixed.
 - [x] SQLite source/destination/integrity connections close explicitly.

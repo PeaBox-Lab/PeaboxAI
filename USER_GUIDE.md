@@ -1,3 +1,4 @@
+
 # PeaBox AI Workbench v7.9 User Guide
 
 ## Start
@@ -64,3 +65,9 @@ Open Context & Knowledge. Select a Workspace, inspect Knowledge statistics and d
 
 ## v7.13.0 navigation
 Start in Chat. Open Chat setup only when changing Workspace, prompt, provider or model. Use Apps & Tools for specialist model, output, memory and operational capabilities.
+
+## v7.13.1 Chat workflow
+Keep Chat setup collapsed for normal work. The status line above the composer shows the active provider/model, Knowledge state and included attachment count. Open Context & files to toggle Workspace Knowledge or upload files. Advanced contains generation and conversation-management controls.
+
+## v7.14.0 Context Automation
+In Chat > Advanced configure the memory threshold and recent-message retention. Existing stored memory can be injected when projected context reaches the threshold. Original chat history remains intact.

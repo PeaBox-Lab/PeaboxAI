@@ -1,3 +1,4 @@
+
 # Known Issues v7.9.2
 - JSON-vector storage is suitable for personal/local workspaces, not million-chunk enterprise corpora.
 - Semantic indexing makes one embedding request per chunk and can be slow on large Knowledge sets.

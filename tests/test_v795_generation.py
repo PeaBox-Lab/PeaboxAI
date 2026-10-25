@@ -1,3 +1,4 @@
+
 from generation_lifecycle import GenerationSession, GenerationStatus, claim_persistence, is_active
 
 def test_generation_owner_and_stale_rejection():

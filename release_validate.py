@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import compileall,zipfile,sys
 ROOT=Path(__file__).resolve().parent

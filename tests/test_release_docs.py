@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 def test_release_documentation_present():

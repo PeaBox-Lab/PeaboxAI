@@ -1,3 +1,4 @@
+
 @echo off
 setlocal
 if not exist .venv py -m venv .venv

@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS conversation_branches(
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  source_conversation_id INTEGER NOT NULL,

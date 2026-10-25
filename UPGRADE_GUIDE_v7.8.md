@@ -1,3 +1,4 @@
+
 # Upgrade Guide: v7.7 to v7.8
 
 1. Close any running PeaBox instance.

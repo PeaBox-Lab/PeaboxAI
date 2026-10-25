@@ -1,3 +1,4 @@
+
 ## Navigation and Response Actions
 
 The sidebar uses one searchable conversation selector instead of a long wall of history buttons. The grouped product menu remains available below it.

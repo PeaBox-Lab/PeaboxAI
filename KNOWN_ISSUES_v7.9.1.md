@@ -1,3 +1,4 @@
+
 # Known Issues: v7.9.1
 - Secret detection intentionally covers a conservative set of key-like patterns and is not a complete DLP engine.
 - Sensitive mode warns but does not block; Local-only blocks cloud/external providers.

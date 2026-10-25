@@ -1,3 +1,4 @@
+
 # PeaBox AI v7.13.0 Release Notes
 ## Chat-first UX
 v7.13.0 makes Chat the primary workspace and moves specialist capabilities into a dedicated Apps & Tools hub.

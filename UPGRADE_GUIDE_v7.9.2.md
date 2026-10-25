@@ -1,3 +1,4 @@
+
 # Upgrade Guide: v7.9.1 to v7.9.2
 1. Create a verified v7.9.1 backup.
 2. Extract v7.9.2 and run `run_windows.bat`.

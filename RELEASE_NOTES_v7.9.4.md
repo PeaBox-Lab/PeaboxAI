@@ -1,3 +1,4 @@
+
 # Release Notes: v7.9.4 UI & Streaming Fixes
 
 - Fixed missing left navigation on secondary pages by introducing a shared navigation component rendered by every page.

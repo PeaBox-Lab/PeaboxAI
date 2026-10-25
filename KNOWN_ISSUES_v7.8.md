@@ -1,3 +1,4 @@
+
 # Known Issues and Boundaries: v7.8
 
 - Resilient routing is opt-in; ordinary Chat continues to use the explicitly selected provider and model unless the routing API is wired into a chosen workflow.

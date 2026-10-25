@@ -1,3 +1,4 @@
+
 # PeaBox Help Centre
 
 - [01 Getting Started](01_GETTING_STARTED.md)
@@ -27,3 +28,7 @@
 - [26 Knowledge Intelligence](26_KNOWLEDGE_INTELLIGENCE.md)
 
 - [27 Chat-first UI](27_CHAT_FIRST_UI.md)
+
+- [28 UX Hardening](28_UX_HARDENING.md)
+
+- [29 Context Automation](29_CONTEXT_AUTOMATION.md)

@@ -1,3 +1,4 @@
+
 # PeaBox AI Workbench: Cumulative Version History
 
 This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench from the early releases through v7.8. Early v1–v3 entries describe the established product milestones available from the project history; the repository snapshot used for the current upgrade began with v3.
@@ -124,3 +125,9 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 
 ## v7.13.0
 Chat-first interface with progressive disclosure and consolidated access to advanced tools.
+
+## v7.13.1
+Hardened the Chat-first experience and completed Research Intelligence UI integration.
+
+## v7.14.0
+Added context automation and request-selection transparency for long conversations.

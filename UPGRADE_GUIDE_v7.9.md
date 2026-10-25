@@ -1,3 +1,4 @@
+
 # Upgrade Guide: v7.8 to v7.9
 1. Create a verified v7.8 backup.
 2. Close PeaBox.

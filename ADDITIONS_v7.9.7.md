@@ -1,3 +1,4 @@
+
 # Additions v7.9.7
 - Native chat input.
 - Three-dot response menu.

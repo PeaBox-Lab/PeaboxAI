@@ -1,3 +1,4 @@
+
 # Local Browser Research
 Install with `install_browser_research.bat` on Windows or `install_browser_research.sh` on Linux/macOS. Open **Local Browser Research**, choose depth, enter a question and run Research. Review the exact sources, then load the bounded, source-labelled context into Chat.
 

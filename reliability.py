@@ -1,9 +1,10 @@
+
 from __future__ import annotations
 import hashlib,json,logging,sqlite3,tempfile,zipfile
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from storage import APP_DIR,DB_PATH,CONFIG_PATH,connect,now
-VERSION='7.13.0'
+VERSION='7.14.0'
 MIGRATIONS=Path(__file__).parent/'migrations';LOG_DIR=APP_DIR/'logs';LOG_DIR.mkdir(exist_ok=True)
 def logger():
  l=logging.getLogger('peabox')

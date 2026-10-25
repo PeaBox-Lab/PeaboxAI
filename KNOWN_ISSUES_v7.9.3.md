@@ -1,3 +1,4 @@
+
 # Known Issues v7.9.3
 - A backup can still be blocked by third-party antivirus, synchronisation or database-inspection software holding the snapshot file.
 - Compatibility bootstrap prevents missing-helper NameErrors, but mixed release folders remain unsupported; always extract to a clean directory.
