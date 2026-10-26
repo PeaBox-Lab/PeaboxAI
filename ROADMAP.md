@@ -22,3 +22,13 @@ Near-duplicate clustering, bulk stale-document actions, source metadata and back
 Token-adapter interface, better attachment truncation diagnostics and request preview polish.
 ## v7.15 Knowledge workflows
 Near-duplicate clustering, bulk stale-document actions, source metadata and background indexing.
+
+## v7.15 Knowledge Workflows
+Near-duplicate clustering, batch stale-document actions, richer source metadata and indexing workflow improvements.
+## v7.16 Provider Intelligence
+Capability discovery, exact-tokenizer adapters where available, provider health history and smarter model routing.
+
+## v7.15.1 Knowledge scalability
+Candidate blocking for near-duplicates, pagination, safer duplicate-resolution actions and richer ingestion metadata.
+## v7.16 Provider Intelligence
+Capability discovery, exact-tokenizer adapters where available, provider health history and smarter model routing.

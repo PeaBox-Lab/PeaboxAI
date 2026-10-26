@@ -14,3 +14,9 @@ Provider readiness, Knowledge toggle, universal context surface, compact compose
 
 ## v7.14.0 Context Automation
 Automatic memory thresholds, context-aware history selection and optional request preview.
+
+## v7.14.1 Context Hardening
+Token adapter interface, attachment diagnostics and richer request preview.
+
+## v7.15.0 Knowledge Workflows
+Knowledge overview, document inspection, retrieval testing, duplicate grouping, index health, batch refresh and source metadata.

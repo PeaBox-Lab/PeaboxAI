@@ -1,0 +1,2 @@
+# Knowledge Workflows v7.15.0
+Knowledge now has Overview, Documents, Search, Duplicates, Index health and Settings. Documents exposes extracted-text previews and source metadata. Duplicates groups exact SHA-256 matches and near matches at 92% or greater normalized sequence similarity. Index health identifies new/stale documents and refreshes catalog entries in a batch with progress. No duplicate is deleted automatically.

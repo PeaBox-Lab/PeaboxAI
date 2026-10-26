@@ -13,12 +13,13 @@ from bootstrap import initialise_database
 from navigation import render_sidebar
 from ux_v7131 import provider_state,knowledge_summary,attachment_summary
 from context_automation import context_strategy,request_preview
+from token_adapters import attachment_diagnostics,preview_health
 from storage import (
     add_message, delete_conversation, init_db, list_conversations, load_config,
     load_messages, new_conversation, update_conversation, init_v7, rows, run
 )
 
-st.set_page_config(page_title="PeaBox AI v7.14.0", page_icon="🟣", layout="wide")
+st.set_page_config(page_title="PeaBox AI v7.15.0", page_icon="🟣", layout="wide")
 BOOTSTRAP_STATUS=initialise_database()
 st.markdown("""<style>
 :root{--pb-accent:#7357d9;--pb-soft:rgba(115,87,217,.10);--pb-border:rgba(128,128,128,.18)}
@@ -98,7 +99,7 @@ prompts = rows("SELECT * FROM prompts ORDER BY favorite DESC,title")
 
 with st.sidebar:
     st.markdown('<div class="pb-brand">🟣 PeaBox AI</div>',unsafe_allow_html=True)
-    st.markdown('<div class="pb-version">v7.14.0 · Chat-first</div>',unsafe_allow_html=True)
+    st.markdown('<div class="pb-version">v7.15.0 · Chat-first</div>',unsafe_allow_html=True)
     left,right=st.columns([4,1])
     if left.button("＋ New conversation",type="primary",use_container_width=True):
         st.session_state.conversation_id=new_conversation();st.rerun()
@@ -173,6 +174,12 @@ with context_tab:
             try: register_attachment(st.session_state.conversation_id,up.name,extract_uploaded_file(up)[:100000])
             except Exception as exc: st.error(f"{up.name}: {exc}")
     registered=attachments(st.session_state.conversation_id)
+    attachment_checks=attachment_diagnostics(registered)
+    truncated=[x for x in attachment_checks if x['truncated']]
+    if truncated:
+        st.warning(f"{len(truncated)} attachment(s) exceed the 120,000-character request preview threshold. Open details below before sending.")
+        with st.expander("Attachment size diagnostics"):
+            st.dataframe(attachment_checks,use_container_width=True,hide_index=True)
     for att in registered:
         col1,col2,col3,col4=st.columns([4,1,1,1]);included=col1.checkbox(f"{att['name']} · ≈ {max(len(att['content'])//4,1):,} tokens",value=bool(att['included']),key=f"inc-{att['id']}")
         if included!=bool(att['included']):set_attachment_included(att['id'],included);st.rerun()
@@ -277,7 +284,13 @@ with chat_tab:
             st.info(f"Context preflight: {ctx['status'].upper()} · ≈ {ctx['used']:,}/{ctx['available']:,} tokens · {ctx['utilisation']:.1%} · {ctx['provenance']}")
             if strategy['use_memory']: system_prompt += '\n\nCONVERSATION MEMORY SUMMARY (generated from older turns):\n'+memory_text
             if auto_cfg.get('request_preview'):
-                preview=request_preview(system_prompt,memory_text,knowledge_names,selected_attachments,len(messages),strategy);st.json(preview,expanded=False)
+                preview=request_preview(system_prompt,memory_text,knowledge_names,selected_attachments,len(messages),strategy)
+                checks=attachment_diagnostics(selected_attachments);preview['attachment_diagnostics']=checks;preview['health']=preview_health(strategy['projected'],strategy['available'],checks)
+                with st.expander('Request preview',expanded=True):
+                    h=preview['health'];st.progress(min(h['utilisation'],1.0),text=f"Projected context {h['utilisation']:.1%} · {h['status'].upper()}")
+                    c1,c2,c3=st.columns(3);c1.metric('History kept',preview['history_messages_selected']);c2.metric('History trimmed',preview['history_messages_trimmed']);c3.metric('Knowledge sources',len(preview['knowledge_sources']))
+                    if h['truncated_attachments']:st.warning(f"{h['truncated_attachments']} oversized attachment(s) need attention.")
+                    st.json(preview,expanded=False)
             outgoing = ([{"role":"system","content":system_prompt}] if system_prompt else []) + history + [{"role":"user","content":combined}]
             request_settings = dict(settings)
             request_settings.update(use_defaults=use_defaults,temperature=temperature,top_p=top_p,reasoning=reasoning,max_tokens=int(max_tokens),top_k=20,repeat_penalty=1.0,num_ctx=8192)

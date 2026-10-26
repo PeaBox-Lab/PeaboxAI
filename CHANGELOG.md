@@ -134,3 +134,9 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 
 ## v7.14.0: Context Automation
 - Added automatic memory thresholds, smarter history selection, recent-turn retention and request preview.
+
+## v7.14.1: Context Hardening
+- Added token-adapter boundary, attachment diagnostics and richer request preview.
+
+## v7.15.0: Knowledge Workflows
+- Redesigned Knowledge management and added duplicate grouping, source metadata, stale refresh and workflow logs.

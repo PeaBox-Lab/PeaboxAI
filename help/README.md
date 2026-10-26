@@ -32,3 +32,7 @@
 - [28 UX Hardening](28_UX_HARDENING.md)
 
 - [29 Context Automation](29_CONTEXT_AUTOMATION.md)
+
+- [30 Context Hardening](30_CONTEXT_HARDENING.md)
+
+- [31 Knowledge Workflows](31_KNOWLEDGE_WORKFLOWS.md)

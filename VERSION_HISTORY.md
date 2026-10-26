@@ -131,3 +131,9 @@ Hardened the Chat-first experience and completed Research Intelligence UI integr
 
 ## v7.14.0
 Added context automation and request-selection transparency for long conversations.
+
+## v7.14.1
+Hardened Context Automation with counting adapters and request diagnostics.
+
+## v7.15.0
+Knowledge Workflows turns document retrieval foundations into a manageable operational experience.

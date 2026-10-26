@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS knowledge_source_metadata_v715(knowledge_id INTEGER PRIMARY KEY,source_type TEXT NOT NULL DEFAULT 'knowledge',source_uri TEXT,file_size INTEGER,mime_type TEXT,modified_at TEXT,tags_json TEXT NOT NULL DEFAULT '[]',updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS knowledge_workflow_log_v715(id INTEGER PRIMARY KEY AUTOINCREMENT,workspace_id INTEGER NOT NULL,knowledge_id INTEGER,action TEXT NOT NULL,details_json TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_knowledge_workflow_log_v715_ws ON knowledge_workflow_log_v715(workspace_id,created_at);

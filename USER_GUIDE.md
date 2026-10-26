@@ -71,3 +71,9 @@ Keep Chat setup collapsed for normal work. The status line above the composer sh
 
 ## v7.14.0 Context Automation
 In Chat > Advanced configure the memory threshold and recent-message retention. Existing stored memory can be injected when projected context reaches the threshold. Original chat history remains intact.
+
+## v7.14.1 Request diagnostics
+Enable Request preview in Chat > Advanced. Check utilisation, trimmed-history count, Knowledge sources and flagged oversized attachments before sending.
+
+## v7.15.0 Knowledge workflow
+Open Knowledge. Review Overview, inspect sources in Documents, test RAG in Search, review duplicate groups, then use Index health to refresh new/stale catalog entries.

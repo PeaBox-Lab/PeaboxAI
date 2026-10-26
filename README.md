@@ -1,6 +1,18 @@
 
-# PeaBox AI Workbench v7.14.0
+# PeaBox AI Workbench v7.15.0
 A local-first, multi-provider Streamlit AI workbench for local, remote and cloud LLMs.
+
+## v7.15.0 Knowledge Workflows
+- Operational Knowledge workspace
+- Exact and near-duplicate grouping
+- Source metadata
+- Batch stale/new catalog refresh
+- Index health and workflow logging
+
+## v7.14.1 Context Hardening
+- Token adapter interface
+- Attachment size/truncation diagnostics
+- Improved request preview and utilisation health
 
 ## v7.14.0 Context Automation
 - Automatic memory thresholds

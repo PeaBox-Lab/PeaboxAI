@@ -1,0 +1,2 @@
+# Context Hardening v7.14.1
+PeaBox now has a stable token-counting adapter boundary and attachment diagnostics. In Context & files, oversized included attachments are flagged. In Advanced, enable Show request preview before send to see context utilisation, history kept, history trimmed, Knowledge-source count and attachment diagnostics. The current token method is explicitly reported as character-estimate.

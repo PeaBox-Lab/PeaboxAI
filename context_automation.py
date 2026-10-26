@@ -1,5 +1,7 @@
 from __future__ import annotations
-from context_v79 import estimate_tokens
+from token_adapters import token_count
+
+def estimate_tokens(text): return token_count(text)['tokens']
 
 def context_strategy(history, system_text='', knowledge_text='', attachment_text='', prompt='', context_window=32768, reserved_output=4096, memory_text='', auto_memory=True, threshold=.72, keep_recent=6):
  available=max(int(context_window)-int(reserved_output),1)
