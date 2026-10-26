@@ -137,3 +137,6 @@ Hardened Context Automation with counting adapters and request diagnostics.
 
 ## v7.15.0
 Knowledge Workflows turns document retrieval foundations into a manageable operational experience.
+
+## v7.15.1
+Scaled Knowledge management and introduced safer duplicate resolution.

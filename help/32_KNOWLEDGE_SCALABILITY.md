@@ -1,0 +1,2 @@
+# Knowledge Scalability v7.15.1
+Documents are paginated at 25, 50 or 100 rows and can be sorted by name. Duplicate discovery first creates lexical candidate pairs, then applies similarity scoring. In Duplicates, select the canonical document, review the plan, explicitly confirm, and archive duplicates. Archived content is retained in `knowledge_archive_v7151` instead of being permanently discarded.

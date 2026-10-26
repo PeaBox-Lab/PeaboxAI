@@ -140,3 +140,6 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 
 ## v7.15.0: Knowledge Workflows
 - Redesigned Knowledge management and added duplicate grouping, source metadata, stale refresh and workflow logs.
+
+## v7.15.1: Knowledge Scalability & Safety
+- Added candidate blocking, pagination and recoverable duplicate archiving.

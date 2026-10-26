@@ -1,6 +1,11 @@
 
-# PeaBox AI Workbench v7.15.0
+# PeaBox AI Workbench v7.15.1
 A local-first, multi-provider Streamlit AI workbench for local, remote and cloud LLMs.
+
+## v7.15.1 Knowledge Scalability & Safety
+- Candidate-blocked duplicate analysis
+- Paginated Knowledge documents
+- Safe canonical selection and recoverable duplicate archive
 
 ## v7.15.0 Knowledge Workflows
 - Operational Knowledge workspace

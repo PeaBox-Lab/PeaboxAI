@@ -36,3 +36,5 @@
 - [30 Context Hardening](30_CONTEXT_HARDENING.md)
 
 - [31 Knowledge Workflows](31_KNOWLEDGE_WORKFLOWS.md)
+
+- [32 Knowledge Scalability](32_KNOWLEDGE_SCALABILITY.md)

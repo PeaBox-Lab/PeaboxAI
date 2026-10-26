@@ -20,3 +20,6 @@ Token adapter interface, attachment diagnostics and richer request preview.
 
 ## v7.15.0 Knowledge Workflows
 Knowledge overview, document inspection, retrieval testing, duplicate grouping, index health, batch refresh and source metadata.
+
+## v7.15.1 Knowledge Scalability
+Candidate-blocked duplicate analysis, pagination and recoverable duplicate archive workflow.

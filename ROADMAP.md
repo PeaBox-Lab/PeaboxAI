@@ -32,3 +32,8 @@ Capability discovery, exact-tokenizer adapters where available, provider health 
 Candidate blocking for near-duplicates, pagination, safer duplicate-resolution actions and richer ingestion metadata.
 ## v7.16 Provider Intelligence
 Capability discovery, exact-tokenizer adapters where available, provider health history and smarter model routing.
+
+## v7.16 Provider Intelligence
+Capability discovery, provider health history, exact-tokenizer adapters where available and smarter Auto model routing.
+## v7.17 Research Projects
+Persistent research sessions, evidence maps, source quality and targeted follow-up research.

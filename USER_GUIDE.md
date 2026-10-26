@@ -77,3 +77,6 @@ Enable Request preview in Chat > Advanced. Check utilisation, trimmed-history co
 
 ## v7.15.0 Knowledge workflow
 Open Knowledge. Review Overview, inspect sources in Documents, test RAG in Search, review duplicate groups, then use Index health to refresh new/stale catalog entries.
+
+## v7.15.1 Duplicate resolution
+Open Knowledge > Duplicates, select the canonical document, review the archive count, confirm, then archive duplicates. Source content is retained in the Knowledge archive table rather than permanently discarded.
