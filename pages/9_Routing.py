@@ -17,11 +17,23 @@ with tab1:
  for r in routing_profiles():st.json({'name':r['name'],'primary':f"{r['primary_provider']} / {r['primary_model']}",'fallbacks':json.loads(r['fallback_json']),'retries':r['max_retries'],'backoff':r['backoff_seconds']})
 with tab2:
  if st.button('Run provider health checks',type='primary'):
+  from provider_intelligence import check_provider_health,cache_capabilities,infer_capabilities
   for provider in enabled:
    cfg=config.get('providers',{}).get(provider,{});started=time.perf_counter()
    try:
-    models=discover_models(provider,cfg,keyring.get_password('PeaBoxStreamlitLLM',provider) or '');st.success(f'{provider}: healthy · {len(models)} models · {(time.perf_counter()-started)*1000:.0f} ms')
+    result=check_provider_health(provider,cfg,keyring.get_password('PeaBoxStreamlitLLM',provider) or '')
+    if result['status']=='healthy':
+     models=result['models'];cache_capabilities([infer_capabilities(provider,m.id,m) for m in models])
+     st.success(f"{provider}: healthy · {len(models)} models · {(time.perf_counter()-started)*1000:.0f} ms")
+    else:st.error(f"{provider}: {result.get('error')}")
    except Exception as e:st.error(f'{provider}: {e}')
+ from provider_intelligence import health_history,health_summaries
+ summaries=health_summaries(enabled)
+ for provider,summary in summaries.items():
+  rate=summary['success_rate'];st.caption(f"{provider}: last={summary['last_status']} · success={('%.0f%%'%(rate*100)) if rate is not None else '—'} · checks={summary['checks']} · avg latency={('%.0f ms'%summary['avg_latency_ms']) if summary['avg_latency_ms'] is not None else '—'}")
+ history=health_history(limit=100)
+ if history:st.dataframe(history,use_container_width=True,hide_index=True)
+ else:st.info('No recorded health checks yet. Chat completions and the button above record history here.')
 with tab3:
  events=rows('SELECT * FROM routing_events ORDER BY id DESC LIMIT 200')
  if events:st.dataframe(events,use_container_width=True,hide_index=True)

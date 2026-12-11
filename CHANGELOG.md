@@ -143,3 +143,7 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 
 ## v7.15.1: Knowledge Scalability & Safety
 - Added candidate blocking, pagination and recoverable duplicate archiving.
+
+## v7.16.0: Provider Intelligence
+- Capability discovery (source/confidence), recorded provider health history, exact tokenizer adapters (tiktoken/Ollama) and explainable Auto-routing with audited decisions; new Provider Intelligence page.
+- Audit fixes: Anthropic system prompt preserved in non-streaming chat, OpenAI max_tokens/reasoning-Max handling unified, SQLite WAL/busy-timeout/foreign keys, Windows-green tests (explicit UTF-8), CI + pyproject + .gitignore added. See AUDIT_v7.16.0.md.

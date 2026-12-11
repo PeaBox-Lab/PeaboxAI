@@ -18,3 +18,6 @@ pip-audit>=2.7
 
 playwright>=1.48,<2
 beautifulsoup4>=4.12,<5
+# Optional: exact offline token counts for OpenAI/o-series models (v7.16.0).
+# PeaBox falls back to a labelled character estimate when absent.
+tiktoken>=0.9

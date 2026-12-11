@@ -1,0 +1,20 @@
+# PeaBox AI Workbench project/tool configuration (added in v7.16.0 audit).
+# The app is a flat Streamlit script layout (app.py + pages/ + root modules),
+# so no package build is declared; this file only pins tool behaviour.
+[project]
+name = "peabox-ai-workbench"
+version = "7.16.0"
+description = "Local-first, multi-provider Streamlit AI workbench"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 200
+# The historical codebase uses dense one-line style; E501 is intentionally
+# not gated yet (see AUDIT_v7.16.0.md). CI gates fatal/correctness rules.
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]
+ignore = []

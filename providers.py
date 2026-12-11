@@ -86,13 +86,37 @@ def discover_models(provider, settings, api_key=""):
 
 
 def infer_cloud_capabilities(provider, model):
-    value = model.lower()
-    caps = {"chat", "attachments_text"}
-    if any(token in value for token in ("gpt-4o", "gpt-5", "claude", "gemini", "vision", "vl")):
-        caps.add("vision")
-    if any(token in value for token in ("o1", "o3", "o4", "gpt-5", "claude", "gemini-2.5", "gemini-3", "reason", "deepseek-r1")):
-        caps.add("thinking")
-    return caps
+    # Canonical, token-boundary inference lives in provider_intelligence
+    # (v7.16.0). Lazy import keeps providers importable without a cycle:
+    # provider_intelligence only imports providers inside functions.
+    from provider_intelligence import infer_capabilities
+
+    return set(infer_capabilities(provider, model)["capabilities"])
+
+
+def _anthropic_messages(messages, images):
+    """Split system text out and convert history for the Anthropic API.
+
+    Shared by chat()/stream paths so the non-streaming path can never again
+    silently drop the system prompt (v7.16.0 audit fix).
+    """
+    system = "\n".join(m["content"] for m in messages if m["role"] == "system")
+    converted = [{"role": m["role"], "content": m["content"]} for m in messages if m["role"] != "system"]
+    if images and converted:
+        converted[-1]["content"] = [{"type": "text", "text": converted[-1]["content"]}] + [
+            {"type": "image", "source": {"type": "base64", "media_type": image["media_type"], "data": image["base64"]}}
+            for image in images
+        ]
+    return system, converted
+
+
+def _reasoning_effort(settings):
+    """Map the UI reasoning level to an OpenAI-compatible reasoning_effort.
+
+    'Max' maps to 'high' (the API maximum) instead of being silently dropped.
+    """
+    reasoning = settings.get("reasoning", "Default")
+    return {"Low": "low", "Medium": "medium", "High": "high", "Max": "high"}.get(reasoning)
 
 
 def _ollama_payload(model, messages, images, settings):
@@ -119,16 +143,10 @@ def chat(provider, model, messages, images, settings, api_key=""):
         msg = data.get("message", {})
         return msg.get("content", ""), msg.get("thinking", "")
     if kind == "anthropic":
-        converted = []
-        for m in messages:
-            if m["role"] == "system":
-                continue
-            converted.append({"role": m["role"], "content": m["content"]})
-        if images:
-            converted[-1]["content"] = [{"type": "text", "text": messages[-1]["content"]}] + [
-                {"type": "image", "source": {"type": "base64", "media_type": image["media_type"], "data": image["base64"]}} for image in images
-            ]
+        system, converted = _anthropic_messages(messages, images)
         kwargs = {"model": model, "messages": converted, "max_tokens": settings.get("max_tokens", 4096)}
+        if system:
+            kwargs["system"] = system
         if not settings.get("use_defaults", True):
             kwargs.update({"temperature": settings["temperature"], "top_p": settings["top_p"]})
         response = Anthropic(api_key=api_key).messages.create(**kwargs)
@@ -138,12 +156,12 @@ def chat(provider, model, messages, images, settings, api_key=""):
         converted[-1]["content"] = [{"type": "text", "text": messages[-1]["content"]}] + [
             {"type": "image_url", "image_url": {"url": f"data:{image['media_type']};base64,{image['base64']}"}} for image in images
         ]
-    kwargs = {"model": model, "messages": converted}
+    kwargs = {"model": model, "messages": converted, "max_tokens": settings.get("max_tokens", 4096)}
     if not settings.get("use_defaults", True):
-        kwargs.update({"temperature": settings["temperature"], "top_p": settings["top_p"], "max_tokens": settings.get("max_tokens", 4096)})
-    reasoning = settings.get("reasoning", "Default")
-    if reasoning in {"Low", "Medium", "High"}:
-        kwargs["reasoning_effort"] = reasoning.lower()
+        kwargs.update({"temperature": settings["temperature"], "top_p": settings["top_p"]})
+    effort = _reasoning_effort(settings)
+    if effort:
+        kwargs["reasoning_effort"] = effort
     response = OpenAI(api_key=api_key or "not-required", base_url=settings["base_url"]).chat.completions.create(**kwargs)
     return response.choices[0].message.content or "", ""
 
@@ -184,10 +202,7 @@ def stream_chat(provider, model, messages, images, settings, api_key=""):
             if proc.poll() is None: proc.terminate()
         return
     if kind == "anthropic":
-        system = "\n".join(m["content"] for m in messages if m["role"] == "system")
-        converted = [{"role":m["role"],"content":m["content"]} for m in messages if m["role"] != "system"]
-        if images:
-            converted[-1]["content"] = [{"type":"text","text":messages[-1]["content"]}] + [{"type":"image","source":{"type":"base64","media_type":x["media_type"],"data":x["base64"]}} for x in images]
+        system, converted = _anthropic_messages(messages, images)
         kwargs = {"model":model,"messages":converted,"max_tokens":settings.get("max_tokens",4096)}
         if system: kwargs["system"] = system
         if not settings.get("use_defaults", True): kwargs.update(temperature=settings["temperature"], top_p=settings["top_p"])
@@ -200,8 +215,8 @@ def stream_chat(provider, model, messages, images, settings, api_key=""):
         converted[-1]["content"] = [{"type":"text","text":messages[-1]["content"]}] + [{"type":"image_url","image_url":{"url":f"data:{x['media_type']};base64,{x['base64']}"}} for x in images]
     kwargs = {"model":model,"messages":converted,"stream":True}
     if not settings.get("use_defaults", True): kwargs.update(temperature=settings["temperature"], top_p=settings["top_p"], max_tokens=settings.get("max_tokens",4096))
-    reasoning = settings.get("reasoning", "Default")
-    if reasoning in {"Low","Medium","High"}: kwargs["reasoning_effort"] = reasoning.lower()
+    effort = _reasoning_effort(settings)
+    if effort: kwargs["reasoning_effort"] = effort
     stream = OpenAI(api_key=api_key or "not-required", base_url=settings["base_url"]).chat.completions.create(**kwargs)
     try:
         for event in stream:
@@ -244,8 +259,7 @@ def stream_chat_events(provider, model, messages, images, settings, api_key=""):
                 if proc.poll() is None:proc.terminate()
         yield {'type':'done'};return
     if kind=='anthropic':
-        system='\n'.join(m['content'] for m in messages if m['role']=='system');converted=[{'role':m['role'],'content':m['content']} for m in messages if m['role']!='system']
-        if images:converted[-1]['content']=[{'type':'text','text':messages[-1]['content']}]+[{'type':'image','source':{'type':'base64','media_type':x['media_type'],'data':x['base64']}} for x in images]
+        system,converted=_anthropic_messages(messages,images)
         kw={'model':model,'messages':converted,'max_tokens':settings.get('max_tokens',4096)}
         if system:kw['system']=system
         if not settings.get('use_defaults',True):kw.update(temperature=settings['temperature'],top_p=settings['top_p'])
@@ -259,8 +273,8 @@ def stream_chat_events(provider, model, messages, images, settings, api_key=""):
     if images:converted[-1]['content']=[{'type':'text','text':messages[-1]['content']}]+[{'type':'image_url','image_url':{'url':f"data:{x['media_type']};base64,{x['base64']}"}} for x in images]
     kw={'model':model,'messages':converted,'stream':True,'stream_options':{'include_usage':True}}
     if not settings.get('use_defaults',True):kw.update(temperature=settings['temperature'],top_p=settings['top_p'],max_tokens=settings.get('max_tokens',4096))
-    reasoning=settings.get('reasoning','Default')
-    if reasoning in {'Low','Medium','High'}:kw['reasoning_effort']=reasoning.lower()
+    effort=_reasoning_effort(settings)
+    if effort:kw['reasoning_effort']=effort
     stream=OpenAI(api_key=api_key or 'not-required',base_url=settings['base_url']).chat.completions.create(**kw);finish=None
     try:
         for ev in stream:

@@ -23,3 +23,6 @@ Knowledge overview, document inspection, retrieval testing, duplicate grouping, 
 
 ## v7.15.1 Knowledge Scalability
 Candidate-blocked duplicate analysis, pagination and recoverable duplicate archive workflow.
+
+## v7.16.0 Provider Intelligence
+Capability discovery with source/confidence, recorded provider health history and summaries, explainable Auto-routing with audited decisions, exact tokenizer adapters (tiktoken and Ollama /api/tokenize) with honest estimate labelling, and a Provider Intelligence page (Apps & Tools).

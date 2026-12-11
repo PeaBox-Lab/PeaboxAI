@@ -140,3 +140,6 @@ Knowledge Workflows turns document retrieval foundations into a manageable opera
 
 ## v7.15.1
 Scaled Knowledge management and introduced safer duplicate resolution.
+
+## v7.16.0
+Provider Intelligence: capability discovery, health history, exact tokenizers and explainable Auto-routing, shipped with the v7.16 code audit fixes (Anthropic system prompt, SQLite hardening, Windows-green tests, real CI).

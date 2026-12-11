@@ -12,8 +12,16 @@ CONFIG_PATH = APP_DIR / "config.json"
 
 
 def connect():
-    con = sqlite3.connect(DB_PATH)
+    con = sqlite3.connect(DB_PATH, timeout=30)
     con.row_factory = sqlite3.Row
+    # WAL + busy timeout: Streamlit reruns can briefly overlap connections;
+    # foreign keys make the declared REFERENCES actually enforceable.
+    # Each pragma is best-effort (e.g. WAL unavailable on some filesystems).
+    for pragma in ("PRAGMA journal_mode=WAL", "PRAGMA busy_timeout=5000", "PRAGMA foreign_keys=ON"):
+        try:
+            con.execute(pragma)
+        except sqlite3.Error:
+            pass
     return con
 
 

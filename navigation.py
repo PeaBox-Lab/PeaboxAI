@@ -2,7 +2,7 @@
 from __future__ import annotations
 import streamlit as st
 
-VERSION = "v7.15.1"
+VERSION = "v7.16.0"
 
 PRIMARY = [
     ("app.py", "Chat", "💬"),
@@ -13,7 +13,7 @@ PRIMARY = [
 NAV_GROUPS = [("Main", PRIMARY), ("Models", []), ("Knowledge", []), ("System", [])]
 
 TOOLS = [
-    ("pages/16_Apps_Tools.py", "Apps & Tools", "▦"),
+    ("pages/16_Apps_Tools.py", "Apps & Tools", "🧩"),
     ("pages/1_Settings.py", "Settings", "⚙️"),
     ("pages/11_Help.py", "Help", "❓"),
 ]

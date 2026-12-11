@@ -4,7 +4,7 @@ import hashlib,json,logging,sqlite3,tempfile,zipfile
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from storage import APP_DIR,DB_PATH,CONFIG_PATH,connect,now
-VERSION='7.15.1'
+VERSION='7.16.0'
 MIGRATIONS=Path(__file__).parent/'migrations';LOG_DIR=APP_DIR/'logs';LOG_DIR.mkdir(exist_ok=True)
 def logger():
  l=logging.getLogger('peabox')
@@ -75,5 +75,11 @@ def restore_backup(raw):
  with zipfile.ZipFile(__import__('io').BytesIO(raw)) as z:
   db_bytes=z.read('workbench.db');config_bytes=z.read('config.json') if 'config.json' in z.namelist() else None
  DB_PATH.write_bytes(db_bytes)
+ # WAL sidecars from the pre-restore database must not be replayed onto the
+ # restored file (v7.16.0 storage hardening).
+ for suffix in ('-wal', '-shm'):
+  sidecar=DB_PATH.with_name(DB_PATH.name+suffix)
+  try: sidecar.unlink(missing_ok=True)
+  except OSError: pass
  if config_bytes is not None:CONFIG_PATH.write_bytes(config_bytes)
  logger().warning('backup_restored pre_restore=%s',pre);return pre

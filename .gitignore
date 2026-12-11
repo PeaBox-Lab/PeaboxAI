@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local app data (Path.home() / .peabox_streamlit_llm) must never be committed
+*.db
+*.db-wal
+*.db-shm
+peabox-backup*.zip
+peabox-v*-backup.zip
+pre_restore_backup.zip
+logs/
+*.log
+
+# Secrets / local config
+.env
+.streamlit/secrets.toml
+
+# FolderContext exports
+*_FULL_CONTEXT.md
+
+.DS_Store

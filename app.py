@@ -14,12 +14,13 @@ from navigation import render_sidebar
 from ux_v7131 import provider_state,knowledge_summary,attachment_summary
 from context_automation import context_strategy,request_preview
 from token_adapters import attachment_diagnostics,preview_health
+from provider_intelligence import record_health
 from storage import (
     add_message, delete_conversation, init_db, list_conversations, load_config,
     load_messages, new_conversation, update_conversation, init_v7, rows, run
 )
 
-st.set_page_config(page_title="PeaBox AI v7.15.1", page_icon="🟣", layout="wide")
+st.set_page_config(page_title="PeaBox AI v7.16.0", page_icon="🟣", layout="wide")
 BOOTSTRAP_STATUS=initialise_database()
 st.markdown("""<style>
 :root{--pb-accent:#7357d9;--pb-soft:rgba(115,87,217,.10);--pb-border:rgba(128,128,128,.18)}
@@ -99,7 +100,7 @@ prompts = rows("SELECT * FROM prompts ORDER BY favorite DESC,title")
 
 with st.sidebar:
     st.markdown('<div class="pb-brand">🟣 PeaBox AI</div>',unsafe_allow_html=True)
-    st.markdown('<div class="pb-version">v7.15.1 · Chat-first</div>',unsafe_allow_html=True)
+    st.markdown('<div class="pb-version">v7.16.0 · Chat-first</div>',unsafe_allow_html=True)
     left,right=st.columns([4,1])
     if left.button("＋ New conversation",type="primary",use_container_width=True):
         st.session_state.conversation_id=new_conversation();st.rerun()
@@ -136,8 +137,11 @@ with st.expander("Chat setup", expanded=False):
         st.session_state.composer = next(p["body"] for p in prompts if p["id"]==prompt_id)
 
     p1,p2,p3 = st.columns([1,1,1])
-    default_provider = enabled[0]
+    recommended_provider = st.session_state.get("recommended_provider")
+    default_provider = recommended_provider if recommended_provider in enabled else enabled[0]
     provider = p1.selectbox("Provider", enabled, index=enabled.index(default_provider))
+    if recommended_provider == provider and st.session_state.get("recommended_model"):
+        st.caption(f"Auto-route suggestion: {provider} · {st.session_state['recommended_model']}")
     settings = dict(provider_configs.get(provider, {}))
     if provider != "SSH Ollama": settings.setdefault("base_url", PROVIDER_PRESETS[provider].get("base_url", ""))
 
@@ -278,7 +282,7 @@ with chat_tab:
             memrow=rows('SELECT summary FROM conversation_memories WHERE conversation_id=?',(st.session_state.conversation_id,));memory_text=memrow[0]['summary'] if memrow else ''
             auto_row=rows('SELECT * FROM context_automation_v714 WHERE workspace_id=?',(wid,));auto_cfg=auto_row[0] if auto_row else {'auto_memory':1,'memory_threshold':.72,'keep_recent':6,'request_preview':0}
             profile=rows('SELECT * FROM model_context_profiles WHERE provider=? AND model=?',(provider,model_name));profile=profile[0] if profile else {'context_window':32768,'reserved_output':int(max_tokens)}
-            strategy=context_strategy(history,system_prompt,knowledge_text,''.join(a['content'] for a in selected_attachments),user_prompt,int(profile['context_window']),int(profile['reserved_output']),memory_text,bool(auto_cfg.get('auto_memory',1)),float(auto_cfg.get('memory_threshold',.72)),int(auto_cfg.get('keep_recent',6)))
+            strategy=context_strategy(history,system_prompt,knowledge_text,''.join(a['content'] for a in selected_attachments),user_prompt,int(profile['context_window']),int(profile['reserved_output']),memory_text,bool(auto_cfg.get('auto_memory',1)),float(auto_cfg.get('memory_threshold',.72)),int(auto_cfg.get('keep_recent',6)),provider=provider,model=model_name)
             history=strategy['selected_history']
             ctx={'status':strategy['status'],'used':strategy['projected'],'available':strategy['available'],'utilisation':strategy['utilisation'],'provenance':strategy['provenance']}
             st.info(f"Context preflight: {ctx['status'].upper()} · ≈ {ctx['used']:,}/{ctx['available']:,} tokens · {ctx['utilisation']:.1%} · {ctx['provenance']}")
@@ -356,12 +360,16 @@ with chat_tab:
                     if invalid:st.warning('Invalid Knowledge citations: '+', '.join(invalid))
                 st.caption(f"First token: {ttft:.2f}s · Total: {elapsed:.2f}s · {'Estimated ' if estimated else ''}speed: {tps:.1f} tokens/s · {'Estimated' if estimated else 'Provider'} tokens: {output_tokens}")
                 if claim_persistence(session): add_message(job["conversation_id"],"assistant",answer,"")
+                try: record_health(job['provider'],'healthy',elapsed*1000,model=job['model'])
+                except Exception: pass
                 run("INSERT INTO usage_v7(provider,model,latency,tokens,cost,created_at) VALUES(?,?,?,?,?,?)",(job['provider'],job['model'],elapsed,(job['input_chars']+len(answer))//4,0.0,time.strftime("%Y-%m-%dT%H:%M:%S")))
                 log_request_v75(conversation_id=st.session_state.conversation_id,workspace_id=wid,provider=job['provider'],model=job['model'],status='completed',input_tokens=input_tokens,output_tokens=output_tokens,total_tokens=total_tokens,token_source=usage_meta.get('token_source','character-estimate'),estimated=int(estimated),cost=None,cost_source=None,time_to_first_token=ttft,total_seconds=elapsed,tokens_per_second=tps,finish_reason=finish_reason,error_type=None,error_message=None,created_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
                 session.complete();st.session_state.last_completed_response=answer
                 st.session_state.stream_job=None;st.session_state.stream_partial=""
             except Exception as exc:
                 session.fail()
+                try: record_health(job['provider'],'unhealthy',max(time.perf_counter()-st.session_state.stream_started,.001)*1000,type(exc).__name__,model=job['model'])
+                except Exception: pass
                 partial=st.session_state.stream_partial.strip()
                 if partial and claim_persistence(session):
                     partial += f"\n\n*Stream interrupted: {exc}*";add_message(job["conversation_id"],"assistant",partial,"")

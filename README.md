@@ -1,6 +1,12 @@
 
-# PeaBox AI Workbench v7.15.1
+# PeaBox AI Workbench v7.16.0
 A local-first, multi-provider Streamlit AI workbench for local, remote and cloud LLMs.
+
+## v7.16.0 Provider Intelligence
+- Capability discovery with source/confidence per model
+- Recorded provider health history (Chat, Routing, Reliability)
+- Explainable Auto-routing with audited decisions
+- Exact tokenizer adapters where available (tiktoken / Ollama), honest estimates elsewhere
 
 ## v7.15.1 Knowledge Scalability & Safety
 - Candidate-blocked duplicate analysis

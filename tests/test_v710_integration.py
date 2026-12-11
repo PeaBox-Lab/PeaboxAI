@@ -2,7 +2,7 @@
 from pathlib import Path
 R=Path(__file__).parents[1]
 def test_integrated_research():
- p=(R/'pages'/'5_Research.py').read_text();assert "'Auto'" in p and "'Local Browser'" in p and 'Save to Knowledge' in p and 'Use in Chat' in p
+ p=(R/'pages'/'5_Research.py').read_text(encoding="utf-8");assert "'Auto'" in p and "'Local Browser'" in p and 'Save to Knowledge' in p and 'Use in Chat' in p
 def test_security_and_version():
- b=(R/'browser_research.py').read_text();assert "context.route('**/*',guard)" in b and 'validate_public_url(route.request.url' in b
- assert '7.15.1' in (R/'app.py').read_text() and "VERSION='7.15.1'" in (R/'reliability.py').read_text()
+ b=(R/'browser_research.py').read_text(encoding="utf-8");assert "context.route('**/*',guard)" in b and 'validate_public_url(route.request.url' in b
+ assert '7.16.0' in (R/'app.py').read_text(encoding="utf-8") and "VERSION='7.16.0'" in (R/'reliability.py').read_text(encoding="utf-8")
