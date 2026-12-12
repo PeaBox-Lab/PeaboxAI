@@ -1,23 +1,22 @@
-
-streamlit>=1.48.0
-requests>=2.32.0
-openai>=1.100.0
-anthropic>=0.60.0
-keyring>=25.0.0
-pypdf>=5.0.0
-python-docx>=1.1.0
-openpyxl>=3.1.0
-python-pptx>=1.0.0
-pandas>=2.2.0
-matplotlib>=3.9.0
-jsonschema>=4.23.0
-pytest>=8.0
-ruff>=0.7
-bandit>=1.7
-pip-audit>=2.7
+streamlit>=1.48.0,<2
+requests>=2.32.0,<3
+openai>=1.100.0,<4
+anthropic>=0.60.0,<3
+keyring>=25.0.0,<26
+pypdf>=5.0.0,<8
+python-docx>=1.1.0,<2
+openpyxl>=3.1.0,<4
+python-pptx>=1.0.0,<2
+pandas>=2.2.0,<4
+matplotlib>=3.9.0,<4
+jsonschema>=4.23.0,<5
+pytest>=8.0,<10
+ruff>=0.7,<1
+bandit>=1.7,<2
+pip-audit>=2.7,<3
 
 playwright>=1.48,<2
 beautifulsoup4>=4.12,<5
 # Optional: exact offline token counts for OpenAI/o-series models (v7.16.0).
 # PeaBox falls back to a labelled character estimate when absent.
-tiktoken>=0.9
+tiktoken>=0.9,<1

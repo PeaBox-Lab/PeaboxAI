@@ -1,0 +1,11 @@
+# RELEASE_CHECKLIST_v7.19.0
+- [x] No database migration this release (schema remains 14; verified in isolated smoke).
+- [x] Full test suite green on Windows: 132 passed in ~8s, including new `tests/test_v719_engineering_hardening.py` (15 tests: single-source VERSION incl. pyproject, lazy-SDK subprocess proof, builder unit tests, fake-transport/client chat + streaming behaviour, storage round-trips + pragmas + corrupt config, foldercontext move, bounded requirements, gate presence).
+- [x] Ruff gate (E9/F63/F7/F82/F401) passes: all checks passed.
+- [x] Isolated smoke: `import providers` 0.32s with neither SDK in sys.modules; migrate reaches schema 14; `tools/foldercontext.py`, `providers.py`, `version.py` compile; `app.py` renders via Streamlit AppTest with zero exceptions.
+- [x] pip-audit clean against the current requirements resolve ("No known vulnerabilities found") before adding it as a hard CI job.
+- [x] Behavioural equivalence spot-checks: builder-preserved semantics covered by tests (Ollama think/options incl. partial settings, Anthropic system, OpenAI Max→high + always-max-tokens for chat(), streaming usage events + stream close).
+- [x] Version strings: single-source `version.py` = 7.19.0; reliability/navigation/app/pyproject derive from it; eight legacy pinning tests rewritten to import VERSION.
+- [x] Documentation bundle present: RELEASE_NOTES / ADDITIONS / IMPROVEMENTS / KNOWN_ISSUES / UPGRADE_GUIDE / RELEASE_CHECKLIST for v7.19.0; README, CHANGELOG, FEATURES, VERSION_HISTORY, DOCUMENTATION_INDEX and ROADMAP (v7.19 marked shipped, remaining debt noted) updated; `help/36_ENGINEERING_NOTES.md` added.
+- [x] `foldercontext.py` → `tools/foldercontext.py` via git rename; no code imports it.
+- [ ] Tag/release archive creation (maintainer step, outside the repo change).

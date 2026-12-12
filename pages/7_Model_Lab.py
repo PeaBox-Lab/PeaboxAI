@@ -1,6 +1,6 @@
 
 from navigation import render_sidebar
-import io,json,keyring,statistics,streamlit as st
+import json,keyring,streamlit as st
 import pandas as pd
 from providers import PROVIDER_PRESETS
 from benchmarking import run_trial,check_response

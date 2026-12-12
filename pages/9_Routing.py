@@ -1,7 +1,7 @@
 
 from navigation import render_sidebar
 import json,keyring,time,streamlit as st
-from providers import PROVIDER_PRESETS,discover_models
+from providers import PROVIDER_PRESETS
 from resilience import *
 from reliability import migrate
 from storage import *

@@ -156,3 +156,6 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 - Background indexing jobs (FTS rebuild, catalog refresh, embedding index) persisted in knowledge_index_jobs_v718 with stale-job recovery; API keys never stored.
 - Archived-duplicate restore UI with metadata/catalog handling and workflow logging.
 - Embedding-backed duplicate grouping (cosine pairs over averaged chunk vectors) complementing lexical blocking.
+
+## v7.19.0: Engineering Hardening
+- Lazy OpenAI/Anthropic SDK imports (providers import ~14s -> ~0.5s cold), unified request builders (_ollama_request/_anthropic_request/_openai_request) across chat/stream/events, single-source VERSION in version.py with tests importing it, behavioural provider/storage tests, upper-bounded requirements + hard pip-audit CI job, F401 added to the ruff gate (40 unused imports removed), foldercontext.py moved to tools/.

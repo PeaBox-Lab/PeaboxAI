@@ -3,7 +3,7 @@ from navigation import render_sidebar
 import json,keyring,streamlit as st
 from providers import PROVIDER_PRESETS,chat
 from research import search_tavily,search_brave,search_searxng,manual_sources,dedupe,report_prompt
-from browser_research import LocalBrowserResearch,build_context
+from browser_research import LocalBrowserResearch
 from research_intelligence import plan_queries,rerank,evidence_gaps,claim_map
 from storage import *
 st.set_page_config(page_title='Research | PeaBox',page_icon='🔬',layout='wide');init_db();init_v7();init_v72();render_sidebar('Research')

@@ -221,4 +221,4 @@ def test_wiring_and_version():
     assert "docs=rows('SELECT name,content FROM knowledge" not in app  # FTS-first: no full load per turn
     import reliability
 
-    assert reliability.VERSION == "7.18.0"
+    from version import VERSION; assert reliability.VERSION == VERSION

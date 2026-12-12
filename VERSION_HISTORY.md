@@ -149,3 +149,6 @@ Research Projects: persistent project-scoped research with evidence maps, source
 
 ## v7.18.0
 Knowledge Scaling: FTS-first retrieval, background index jobs, archive restore UI and embedding-backed duplicate detection.
+
+## v7.19.0
+Engineering Hardening: lazy SDK imports, unified provider builders, single-source VERSION, behavioural tests, dependency bounds with pip-audit CI, and staged ruff cleanup.

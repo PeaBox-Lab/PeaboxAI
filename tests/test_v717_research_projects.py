@@ -1,4 +1,4 @@
-"""v7.18.0 Research Projects tests (DB-isolated via tmp_path)."""
+"""v7.17.0 Research Projects tests (DB-isolated via tmp_path)."""
 import pathlib
 import sqlite3
 
@@ -198,4 +198,4 @@ def test_pages_wired_and_version():
     assert "18_Research_Projects.py" in tools
     import reliability
 
-    assert reliability.VERSION == "7.18.0"
+    from version import VERSION; assert reliability.VERSION == VERSION

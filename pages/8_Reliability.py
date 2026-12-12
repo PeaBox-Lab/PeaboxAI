@@ -1,7 +1,7 @@
 
 from navigation import render_sidebar
-import io,os,platform,sqlite3,sys,tempfile,time,zipfile,streamlit as st
-from providers import PROVIDER_PRESETS,discover_models
+import platform,streamlit as st
+from providers import PROVIDER_PRESETS
 from reliability import *
 from storage import *
 from knowledge_v77 import init_fts,rebuild_workspace

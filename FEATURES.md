@@ -32,3 +32,6 @@ Persistent research projects with saved runs and source passages, evidence maps 
 
 ## v7.18.0 Knowledge Scaling
 FTS-first retrieval, background indexing jobs, archived-duplicate restore, and embedding-similar duplicate grouping in the Knowledge workspace.
+
+## v7.19.0 Engineering Hardening
+Lazy provider SDK imports, unified provider request builders, single-source versioning, behavioural tests, bounded dependencies with pip-audit gating, and expanded lint gates.

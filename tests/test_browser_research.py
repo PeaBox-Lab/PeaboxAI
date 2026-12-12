@@ -1,5 +1,5 @@
 
-import socket, pytest
+import pytest
 from browser_research import clean_text,relevance,build_context,ResearchSource,validate_public_url,UnsafeUrl
 
 def test_clean_rank_context():

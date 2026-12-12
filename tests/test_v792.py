@@ -1,6 +1,6 @@
 
 from embeddings_v792 import cosine,hybrid_fuse
-from structured_v792 import validate_output,extract_json
+from structured_v792 import validate_output
 from artifacts_v792 import unified_diff
 
 def test_cosine_and_fusion():

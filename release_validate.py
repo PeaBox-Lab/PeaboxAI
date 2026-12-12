@@ -1,6 +1,6 @@
 
 from pathlib import Path
-import compileall,zipfile,sys
+import compileall
 ROOT=Path(__file__).resolve().parent
 required=['app.py','providers.py','storage.py','navigation.py','reliability.py','README.md','CHANGELOG.md','VERSION_HISTORY.md','USER_GUIDE.md','ROADMAP.md']
 missing=[x for x in required if not (ROOT/x).exists()]

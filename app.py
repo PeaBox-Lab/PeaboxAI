@@ -1,14 +1,13 @@
 
 from __future__ import annotations
-import json, time, keyring, streamlit as st
-from generation_lifecycle import GenerationSession, GenerationStatus, is_active, claim_persistence
-from attachments import build_user_content,extract_uploaded_file
+import time, keyring, streamlit as st
+from generation_lifecycle import GenerationSession, is_active, claim_persistence
+from attachments import extract_uploaded_file
 from hardening_v791 import *
-from reliability import migrate,logger
-from knowledge_v77 import search as fts_search,rebuild_workspace
+from knowledge_v77 import rebuild_workspace
 from knowledge_hybrid import retrieve as hybrid_retrieve
-from context_v79 import ContextPart,budget,knowledge_pack,citation_issues,trim_history
-from providers import PROVIDER_PRESETS, ModelInfo, chat, stream_chat, stream_chat_events, discover_models
+from context_v79 import knowledge_pack,citation_issues
+from providers import PROVIDER_PRESETS, ModelInfo, stream_chat_events, discover_models
 from bootstrap import initialise_database
 from navigation import render_sidebar
 from ux_v7131 import provider_state,knowledge_summary,attachment_summary
@@ -16,11 +15,12 @@ from context_automation import context_strategy,request_preview
 from token_adapters import attachment_diagnostics,preview_health
 from provider_intelligence import record_health
 from storage import (
-    add_message, delete_conversation, init_db, list_conversations, load_config,
-    load_messages, new_conversation, update_conversation, init_v7, rows, run
+    add_message, delete_conversation, list_conversations, load_config,
+    load_messages, new_conversation, update_conversation, rows, run
 )
 
-st.set_page_config(page_title="PeaBox AI v7.18.0", page_icon="🟣", layout="wide")
+from version import VERSION as APP_VERSION
+st.set_page_config(page_title=f"PeaBox AI v{APP_VERSION}", page_icon="🟣", layout="wide")
 BOOTSTRAP_STATUS=initialise_database()
 st.markdown("""<style>
 :root{--pb-accent:#7357d9;--pb-soft:rgba(115,87,217,.10);--pb-border:rgba(128,128,128,.18)}
@@ -100,7 +100,7 @@ prompts = rows("SELECT * FROM prompts ORDER BY favorite DESC,title")
 
 with st.sidebar:
     st.markdown('<div class="pb-brand">🟣 PeaBox AI</div>',unsafe_allow_html=True)
-    st.markdown('<div class="pb-version">v7.18.0 · Chat-first</div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="pb-version">v{APP_VERSION} · Chat-first</div>',unsafe_allow_html=True)
     left,right=st.columns([4,1])
     if left.button("＋ New conversation",type="primary",use_container_width=True):
         st.session_state.conversation_id=new_conversation();st.rerun()

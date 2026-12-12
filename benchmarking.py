@@ -1,10 +1,8 @@
 
 from __future__ import annotations
-import json,time
-from jsonschema import validate,ValidationError,SchemaError
+import time
 from providers import stream_chat_events
 
-from checks import check_response
 
 def run_trial(provider,model,prompt,settings,key):
     started=time.perf_counter();first=None;parts=[];usage={}

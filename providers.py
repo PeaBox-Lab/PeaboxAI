@@ -4,8 +4,10 @@ import json
 import subprocess
 from dataclasses import dataclass, field
 import requests
-from openai import OpenAI
-from anthropic import Anthropic
+
+# NOTE (v7.19.0): the OpenAI/Anthropic SDKs are imported lazily inside
+# _openai_client/_anthropic_client. Importing providers used to pull in both
+# SDKs (~14s cold on Windows) even for local-Ollama-only sessions.
 
 @dataclass
 class ModelInfo:
@@ -67,6 +69,18 @@ def _http_json(base_url, endpoint, payload=None, api_key="", timeout=120):
     return response.json()
 
 
+def _openai_client(settings, api_key=""):
+    from openai import OpenAI
+
+    return OpenAI(api_key=api_key or "not-required", base_url=settings["base_url"])
+
+
+def _anthropic_client(api_key=""):
+    from anthropic import Anthropic
+
+    return Anthropic(api_key=api_key)
+
+
 def discover_models(provider, settings, api_key=""):
     kind = PROVIDER_PRESETS[provider]["kind"]
     if kind in {"ssh_ollama", "direct_ollama"}:
@@ -79,9 +93,9 @@ def discover_models(provider, settings, api_key=""):
             output.append(ModelInfo(name, set(detail.get("capabilities", [])), _parse_parameters(detail.get("parameters", "")), detail.get("details", {})))
         return output
     if kind == "anthropic":
-        client = Anthropic(api_key=api_key)
+        client = _anthropic_client(api_key)
         return [ModelInfo(x.id, infer_cloud_capabilities(provider, x.id)) for x in client.models.list(limit=100).data]
-    client = OpenAI(api_key=api_key or "not-required", base_url=settings["base_url"])
+    client = _openai_client(settings, api_key)
     return [ModelInfo(x.id, infer_cloud_capabilities(provider, x.id)) for x in client.models.list().data]
 
 
@@ -119,20 +133,69 @@ def _reasoning_effort(settings):
     return {"Low": "low", "Medium": "medium", "High": "high", "Max": "high"}.get(reasoning)
 
 
-def _ollama_payload(model, messages, images, settings):
+def _ollama_request(model, messages, images, settings, stream=False):
+    """Single Ollama payload builder for chat/stream/events (v7.19.0).
+
+    Options are taken from whichever keys are present in settings (the old
+    non-streaming builder indexed them directly and could KeyError).
+    """
     outgoing = [dict(m) for m in messages]
     if images:
         outgoing[-1]["images"] = [x["base64"] for x in images]
-    payload = {"model": model, "messages": outgoing, "stream": False}
+    payload = {"model": model, "messages": outgoing, "stream": bool(stream)}
     reasoning = settings.get("reasoning", "Default")
     if reasoning != "Default":
         payload["think"] = False if reasoning == "Off" else reasoning.lower() if reasoning in {"Low", "Medium", "High", "Max"} else True
     if not settings.get("use_defaults", True):
-        payload["options"] = {
-            "temperature": settings["temperature"], "top_p": settings["top_p"], "top_k": settings["top_k"],
-            "repeat_penalty": settings["repeat_penalty"], "num_ctx": settings["num_ctx"]
-        }
+        payload["options"] = {k: settings[k] for k in ("temperature", "top_p", "top_k", "repeat_penalty", "num_ctx") if k in settings}
     return payload
+
+
+def _ollama_payload(model, messages, images, settings):
+    """Back-compatible wrapper (pre-v7.19 name) over _ollama_request."""
+    return _ollama_request(model, messages, images, settings, stream=False)
+
+
+def _anthropic_request(model, messages, images, settings):
+    """Single Anthropic kwargs builder (system always preserved)."""
+    system, converted = _anthropic_messages(messages, images)
+    kwargs = {"model": model, "messages": converted, "max_tokens": settings.get("max_tokens", 4096)}
+    if system:
+        kwargs["system"] = system
+    if not settings.get("use_defaults", True):
+        kwargs.update(temperature=settings["temperature"], top_p=settings["top_p"])
+    return kwargs
+
+
+def _openai_messages(messages, images):
+    converted = [dict(m) for m in messages]
+    if images:
+        converted[-1]["content"] = [{"type": "text", "text": messages[-1]["content"]}] + [
+            {"type": "image_url", "image_url": {"url": f"data:{x['media_type']};base64,{x['base64']}"}} for x in images
+        ]
+    return converted
+
+
+def _openai_request(model, messages, images, settings, stream=False, include_usage=False, always_max_tokens=False):
+    """Single OpenAI-compatible kwargs builder (v7.19.0).
+
+    ``always_max_tokens`` preserves chat()'s v7.16.0 fix (max_tokens sent
+    even with model defaults); streaming paths keep the provider default
+    unless the user opted out of model defaults.
+    """
+    kwargs = {"model": model, "messages": _openai_messages(messages, images)}
+    if stream:
+        kwargs["stream"] = True
+    if include_usage:
+        kwargs["stream_options"] = {"include_usage": True}
+    if always_max_tokens or not settings.get("use_defaults", True):
+        kwargs["max_tokens"] = settings.get("max_tokens", 4096)
+    if not settings.get("use_defaults", True):
+        kwargs.update(temperature=settings["temperature"], top_p=settings["top_p"])
+    effort = _reasoning_effort(settings)
+    if effort:
+        kwargs["reasoning_effort"] = effort
+    return kwargs
 
 
 def chat(provider, model, messages, images, settings, api_key=""):
@@ -143,26 +206,11 @@ def chat(provider, model, messages, images, settings, api_key=""):
         msg = data.get("message", {})
         return msg.get("content", ""), msg.get("thinking", "")
     if kind == "anthropic":
-        system, converted = _anthropic_messages(messages, images)
-        kwargs = {"model": model, "messages": converted, "max_tokens": settings.get("max_tokens", 4096)}
-        if system:
-            kwargs["system"] = system
-        if not settings.get("use_defaults", True):
-            kwargs.update({"temperature": settings["temperature"], "top_p": settings["top_p"]})
-        response = Anthropic(api_key=api_key).messages.create(**kwargs)
+        kwargs = _anthropic_request(model, messages, images, settings)
+        response = _anthropic_client(api_key).messages.create(**kwargs)
         return "\n".join(block.text for block in response.content if getattr(block, "type", "") == "text"), ""
-    converted = [dict(m) for m in messages]
-    if images:
-        converted[-1]["content"] = [{"type": "text", "text": messages[-1]["content"]}] + [
-            {"type": "image_url", "image_url": {"url": f"data:{image['media_type']};base64,{image['base64']}"}} for image in images
-        ]
-    kwargs = {"model": model, "messages": converted, "max_tokens": settings.get("max_tokens", 4096)}
-    if not settings.get("use_defaults", True):
-        kwargs.update({"temperature": settings["temperature"], "top_p": settings["top_p"]})
-    effort = _reasoning_effort(settings)
-    if effort:
-        kwargs["reasoning_effort"] = effort
-    response = OpenAI(api_key=api_key or "not-required", base_url=settings["base_url"]).chat.completions.create(**kwargs)
+    kwargs = _openai_request(model, messages, images, settings, always_max_tokens=True)
+    response = _openai_client(settings, api_key).chat.completions.create(**kwargs)
     return response.choices[0].message.content or "", ""
 
 
@@ -170,14 +218,7 @@ def stream_chat(provider, model, messages, images, settings, api_key=""):
     """Yield provider text chunks as they arrive. Closing the generator closes the provider stream."""
     kind = PROVIDER_PRESETS[provider]["kind"]
     if kind in {"ssh_ollama", "direct_ollama"}:
-        outgoing = [dict(m) for m in messages]
-        if images:
-            outgoing[-1]["images"] = [x["base64"] for x in images]
-        payload = {"model": model, "messages": outgoing, "stream": True}
-        reasoning = settings.get("reasoning", "Default")
-        if reasoning != "Default": payload["think"] = False if reasoning == "Off" else reasoning.lower()
-        if not settings.get("use_defaults", True):
-            payload["options"] = {k: settings[k] for k in ("temperature", "top_p", "top_k", "repeat_penalty", "num_ctx") if k in settings}
+        payload = _ollama_request(model, messages, images, settings, stream=True)
         if kind == "direct_ollama":
             response = requests.post(settings["base_url"].rstrip("/") + "/api/chat", json=payload, stream=True, timeout=(20, 1800))
             response.raise_for_status()
@@ -202,22 +243,13 @@ def stream_chat(provider, model, messages, images, settings, api_key=""):
             if proc.poll() is None: proc.terminate()
         return
     if kind == "anthropic":
-        system, converted = _anthropic_messages(messages, images)
-        kwargs = {"model":model,"messages":converted,"max_tokens":settings.get("max_tokens",4096)}
-        if system: kwargs["system"] = system
-        if not settings.get("use_defaults", True): kwargs.update(temperature=settings["temperature"], top_p=settings["top_p"])
-        with Anthropic(api_key=api_key).messages.stream(**kwargs) as stream:
+        kwargs = _anthropic_request(model, messages, images, settings)
+        with _anthropic_client(api_key).messages.stream(**kwargs) as stream:
             for text in stream.text_stream:
                 if text: yield text
         return
-    converted = [dict(m) for m in messages]
-    if images:
-        converted[-1]["content"] = [{"type":"text","text":messages[-1]["content"]}] + [{"type":"image_url","image_url":{"url":f"data:{x['media_type']};base64,{x['base64']}"}} for x in images]
-    kwargs = {"model":model,"messages":converted,"stream":True}
-    if not settings.get("use_defaults", True): kwargs.update(temperature=settings["temperature"], top_p=settings["top_p"], max_tokens=settings.get("max_tokens",4096))
-    effort = _reasoning_effort(settings)
-    if effort: kwargs["reasoning_effort"] = effort
-    stream = OpenAI(api_key=api_key or "not-required", base_url=settings["base_url"]).chat.completions.create(**kwargs)
+    kwargs = _openai_request(model, messages, images, settings, stream=True)
+    stream = _openai_client(settings, api_key).chat.completions.create(**kwargs)
     try:
         for event in stream:
             chunk = event.choices[0].delta.content if event.choices else None
@@ -231,12 +263,7 @@ def stream_chat_events(provider, model, messages, images, settings, api_key=""):
     """Yield {'type':'text'|'usage'|'done', ...}. Exact usage is emitted when a provider exposes it."""
     kind=PROVIDER_PRESETS[provider]["kind"]
     if kind in {"direct_ollama","ssh_ollama"}:
-        outgoing=[dict(m) for m in messages]
-        if images: outgoing[-1]["images"]=[x["base64"] for x in images]
-        payload={"model":model,"messages":outgoing,"stream":True}
-        reasoning=settings.get("reasoning","Default")
-        if reasoning!="Default":payload["think"]=False if reasoning=="Off" else reasoning.lower()
-        if not settings.get("use_defaults",True):payload["options"]={k:settings[k] for k in ("temperature","top_p","top_k","repeat_penalty","num_ctx") if k in settings}
+        payload=_ollama_request(model,messages,images,settings,stream=True)
         def consume(lines):
             for line in lines:
                 if isinstance(line,bytes): line=line.decode('utf-8','replace')
@@ -259,23 +286,15 @@ def stream_chat_events(provider, model, messages, images, settings, api_key=""):
                 if proc.poll() is None:proc.terminate()
         yield {'type':'done'};return
     if kind=='anthropic':
-        system,converted=_anthropic_messages(messages,images)
-        kw={'model':model,'messages':converted,'max_tokens':settings.get('max_tokens',4096)}
-        if system:kw['system']=system
-        if not settings.get('use_defaults',True):kw.update(temperature=settings['temperature'],top_p=settings['top_p'])
-        with Anthropic(api_key=api_key).messages.stream(**kw) as stream:
+        kw=_anthropic_request(model,messages,images,settings)
+        with _anthropic_client(api_key).messages.stream(**kw) as stream:
             for text in stream.text_stream:
                 if text:yield {'type':'text','text':text}
             final=stream.get_final_message();u=getattr(final,'usage',None);inp=getattr(u,'input_tokens',None);out=getattr(u,'output_tokens',None);total=(inp+out) if isinstance(inp,int) and isinstance(out,int) else None
             yield {'type':'usage','input_tokens':inp,'output_tokens':out,'total_tokens':total,'token_source':'provider','estimated':False,'finish_reason':getattr(final,'stop_reason',None)}
         yield {'type':'done'};return
-    converted=[dict(m) for m in messages]
-    if images:converted[-1]['content']=[{'type':'text','text':messages[-1]['content']}]+[{'type':'image_url','image_url':{'url':f"data:{x['media_type']};base64,{x['base64']}"}} for x in images]
-    kw={'model':model,'messages':converted,'stream':True,'stream_options':{'include_usage':True}}
-    if not settings.get('use_defaults',True):kw.update(temperature=settings['temperature'],top_p=settings['top_p'],max_tokens=settings.get('max_tokens',4096))
-    effort=_reasoning_effort(settings)
-    if effort:kw['reasoning_effort']=effort
-    stream=OpenAI(api_key=api_key or 'not-required',base_url=settings['base_url']).chat.completions.create(**kw);finish=None
+    kw=_openai_request(model,messages,images,settings,stream=True,include_usage=True)
+    stream=_openai_client(settings,api_key).chat.completions.create(**kw);finish=None
     try:
         for ev in stream:
             usage=getattr(ev,'usage',None)

@@ -1,7 +1,6 @@
 
 from __future__ import annotations
 import re, requests
-from urllib.parse import urlparse
 
 def clean_domains(text):
     return [x.strip().lower().replace('https://','').replace('http://','').split('/')[0] for x in (text or '').split(',') if x.strip()]

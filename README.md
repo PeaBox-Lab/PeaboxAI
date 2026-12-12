@@ -1,6 +1,12 @@
 
-# PeaBox AI Workbench v7.18.0
+# PeaBox AI Workbench v7.19.0
 A local-first, multi-provider Streamlit AI workbench for local, remote and cloud LLMs.
+
+## v7.19.0 Engineering Hardening
+- Lazy provider SDK imports (cold `import providers` ~14s → ~0.5s)
+- Unified provider request builders for chat/stream/events
+- Single-source VERSION (`version.py`) for app, reliability, navigation, tests
+- Behavioural provider/storage tests; bounded requirements + pip-audit CI gate
 
 ## v7.18.0 Knowledge Scaling
 - FTS-first retrieval (full text loads only on keyword fallback)

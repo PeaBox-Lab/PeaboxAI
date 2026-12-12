@@ -1,4 +1,4 @@
-"""v7.18.0 Provider Intelligence tests.
+"""v7.16.0 Provider Intelligence tests.
 
 DB tests monkeypatch storage.DB_PATH to a tmp file (previous suites never
 isolated the DB; this is the pattern to follow).
@@ -145,7 +145,7 @@ def test_count_tokens_exact_ollama_injected_transport():
     assert count_tokens_exact("OpenAI", "gpt-4o", "abc", _post=fake_post) is None
 
 
-# --- Provider contract regressions (v7.18.0 audit fixes) ---------------------
+# --- Provider contract regressions (v7.16.0 audit fixes) ---------------------
 
 def test_anthropic_messages_keep_system_prompt():
     system, converted = _anthropic_messages(
@@ -197,7 +197,7 @@ def test_chat_records_health_and_new_page_exists():
 def test_version_is_7160():
     import reliability
 
-    assert reliability.VERSION == "7.18.0"
+    from version import VERSION; assert reliability.VERSION == VERSION
 
 
 def test_page_icons_are_valid_emoji():

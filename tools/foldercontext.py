@@ -66,7 +66,6 @@ HELP
 from pathlib import Path
 import argparse
 import os
-import sys
 from datetime import datetime
 
 

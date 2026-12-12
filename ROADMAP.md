@@ -15,12 +15,14 @@
   archived-duplicate restore UI and embedding-backed duplicate grouping
   (see RELEASE_NOTES_v7.18.0.md).
 
-## v7.19 Engineering hardening
-Behavioural tests for providers/storage (replacing string-presence assertions),
-single-source VERSION constant for tests, full provider request-builder
-unification (`chat`/`stream_chat`/`stream_chat_events`), move `foldercontext.py`
-to `tools/`, dependency upper-bounds/lockfile with `pip-audit` gating, lazy
-provider SDK imports, and staged ruff cleanup beyond the fatal-rules gate.
+- v7.19.0 Engineering Hardening — lazy provider SDK imports, unified provider
+  request builders, single-source VERSION, behavioural provider/storage tests,
+  bounded requirements with a pip-audit CI gate, F401 ruff gate,
+  `foldercontext.py` moved to `tools/` (see RELEASE_NOTES_v7.19.0.md).
+
+Remaining hardening debt (post-v7.19): migrate legacy string-presence tests to
+behavioural ones, unify provider *transport* handling (not just request
+building), and widen the ruff gate beyond fatal rules + F401.
 
 ## v8.0 Tool & Plugin Platform
 Typed Tool Registry, scoped permissions, sandbox workers, approvals, plugin SDK

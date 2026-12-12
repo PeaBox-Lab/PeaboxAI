@@ -2,7 +2,7 @@
 from __future__ import annotations
 from dataclasses import dataclass,asdict
 from pathlib import Path
-import importlib.util,platform,sqlite3,sys,time,json,zipfile
+import importlib.util,platform,sys,time,json,zipfile
 @dataclass
 class Check:
  name:str; status:str; detail:str; ms:float=0.0

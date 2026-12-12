@@ -2,7 +2,9 @@
 from __future__ import annotations
 import streamlit as st
 
-VERSION = "v7.18.0"
+from version import VERSION as _VERSION
+
+VERSION = f"v{_VERSION}"
 
 PRIMARY = [
     ("app.py", "Chat", "💬"),
