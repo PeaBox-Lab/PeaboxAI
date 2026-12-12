@@ -143,3 +143,6 @@ Scaled Knowledge management and introduced safer duplicate resolution.
 
 ## v7.16.0
 Provider Intelligence: capability discovery, health history, exact tokenizers and explainable Auto-routing, shipped with the v7.16 code audit fixes (Anthropic system prompt, SQLite hardening, Windows-green tests, real CI).
+
+## v7.17.0
+Research Projects: persistent project-scoped research with evidence maps, source-quality scoring, follow-up queries and Knowledge promotion, completing the v7.17 roadmap item.

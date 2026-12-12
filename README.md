@@ -1,6 +1,12 @@
 
-# PeaBox AI Workbench v7.16.0
+# PeaBox AI Workbench v7.17.0
 A local-first, multi-provider Streamlit AI workbench for local, remote and cloud LLMs.
+
+## v7.17.0 Research Projects
+- Persistent project-scoped research with saved runs and source passages
+- Evidence maps: quality-scored sources, claim support, coverage and gaps
+- Gap-driven follow-up queries, runnable in one click
+- One-click promotion of a finished project into Workspace Knowledge
 
 ## v7.16.0 Provider Intelligence
 - Capability discovery with source/confidence per model

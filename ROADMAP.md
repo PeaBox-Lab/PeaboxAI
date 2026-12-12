@@ -7,12 +7,10 @@
 - v7.16.0 Provider Intelligence — capability discovery, provider health history,
   exact-tokenizer adapters where available, smarter Auto model routing
   (see RELEASE_NOTES_v7.16.0.md and AUDIT_v7.16.0.md).
-
-## v7.17 Research Projects
-Persistent research sessions built on the existing `research_runs_v710` /
-`research_passages_v711` tables: evidence maps across runs, source-quality
-scoring, targeted follow-up queries for evidence gaps, and one-click promotion
-of a finished project (report + sources) into Workspace Knowledge.
+- v7.17.0 Research Projects — persistent project-scoped research on
+  `research_runs_v710` / `research_passages_v711`, evidence maps, source-quality
+  scoring, gap-driven follow-ups and one-click Knowledge promotion
+  (see RELEASE_NOTES_v7.17.0.md).
 
 ## v7.18 Knowledge operations at scale
 True asynchronous/background indexing (from KNOWN_ISSUES_v7.15.1), archived-duplicate

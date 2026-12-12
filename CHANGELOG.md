@@ -147,3 +147,6 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 ## v7.16.0: Provider Intelligence
 - Capability discovery (source/confidence), recorded provider health history, exact tokenizer adapters (tiktoken/Ollama) and explainable Auto-routing with audited decisions; new Provider Intelligence page.
 - Audit fixes: Anthropic system prompt preserved in non-streaming chat, OpenAI max_tokens/reasoning-Max handling unified, SQLite WAL/busy-timeout/foreign keys, Windows-green tests (explicit UTF-8), CI + pyproject + .gitignore added. See AUDIT_v7.16.0.md.
+
+## v7.17.0: Research Projects
+- Persistent project-scoped research on the v7.10/v7.11 stores: projects, per-run passages (v7.11 table now written), evidence maps with claim support and coverage, deterministic source-quality scoring, gap-driven follow-up queries, and one-click promotion/export of a whole project into Workspace Knowledge. New Research Projects page linked from Research and Apps & Tools.

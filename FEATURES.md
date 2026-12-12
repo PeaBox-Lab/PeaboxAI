@@ -26,3 +26,6 @@ Candidate-blocked duplicate analysis, pagination and recoverable duplicate archi
 
 ## v7.16.0 Provider Intelligence
 Capability discovery with source/confidence, recorded provider health history and summaries, explainable Auto-routing with audited decisions, exact tokenizer adapters (tiktoken and Ollama /api/tokenize) with honest estimate labelling, and a Provider Intelligence page (Apps & Tools).
+
+## v7.17.0 Research Projects
+Persistent research projects with saved runs and source passages, evidence maps (quality-scored sources, claim support, coverage, gaps), targeted follow-up queries generated from evidence gaps, and one-click promotion of a complete project into Workspace Knowledge.

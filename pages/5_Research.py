@@ -9,6 +9,7 @@ from storage import *
 st.set_page_config(page_title='Research | PeaBox',page_icon='🔬',layout='wide');init_db();init_v7();init_v72();render_sidebar('Research')
 st.title('Research')
 st.caption('One research workspace for APIs, local Chromium, direct URLs, and your own source material.')
+st.page_link('pages/18_Research_Projects.py',label='Open Research Projects — persistent runs, evidence maps & follow-ups',icon='🗂️')
 config=load_config(); enabled=[p for p in PROVIDER_PRESETS if config.get('providers',{}).get(p,{}).get('enabled',True)]
 ws=rows('SELECT * FROM workspaces ORDER BY name'); wid=st.selectbox('Workspace',[w['id'] for w in ws],format_func=lambda x:next(w['name'] for w in ws if w['id']==x))
 tkey=keyring.get_password('PeaBoxStreamlitLLM','Tavily') or ''; bkey=keyring.get_password('PeaBoxStreamlitLLM','Brave') or ''; searx=config.get('research',{}).get('searxng_url','')
