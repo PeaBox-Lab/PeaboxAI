@@ -150,3 +150,9 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 
 ## v7.17.0: Research Projects
 - Persistent project-scoped research on the v7.10/v7.11 stores: projects, per-run passages (v7.11 table now written), evidence maps with claim support and coverage, deterministic source-quality scoring, gap-driven follow-up queries, and one-click promotion/export of a whole project into Workspace Knowledge. New Research Projects page linked from Research and Apps & Tools.
+
+## v7.18.0: Knowledge Scaling
+- FTS-first retrieval with lazy document loading (docs=None) in Chat and Knowledge search; Knowledge toggle now honoured on the FTS path too.
+- Background indexing jobs (FTS rebuild, catalog refresh, embedding index) persisted in knowledge_index_jobs_v718 with stale-job recovery; API keys never stored.
+- Archived-duplicate restore UI with metadata/catalog handling and workflow logging.
+- Embedding-backed duplicate grouping (cosine pairs over averaged chunk vectors) complementing lexical blocking.

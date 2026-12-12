@@ -6,7 +6,8 @@ from knowledge_v77 import rebuild_workspace
 from reliability import migrate
 from storage import *
 from knowledge_intelligence import fingerprint,search_documents,workspace_stats
-from knowledge_workflows import duplicate_clusters_blocked,metadata,stale_ids,paginate,duplicate_resolution_plan
+from knowledge_workflows import duplicate_clusters_blocked,duplicate_clusters_with_embeddings,document_vectors,list_archived,restore_archived,metadata,stale_ids,paginate,duplicate_resolution_plan
+from knowledge_indexing import list_jobs,start_background_job
 st.set_page_config(page_title='Knowledge | PeaBox',page_icon='🧠',layout='wide');init_db();migrate();render_sidebar('Knowledge')
 st.title('Knowledge')
 st.caption('Manage sources, retrieval, duplicates and index health without crowding Chat.')
@@ -37,11 +38,18 @@ with documents:
 with search:
  current=rows('SELECT * FROM workspace_retrieval_settings WHERE workspace_id=?',(wid,));cur=current[0] if current else {};mode=cur.get('mode','fts5');top_k=int(cur.get('top_k',6));rq=st.text_input('Test retrieval query')
  if rq:
-  hits,ms=retrieve(wid,rq,mode,[{'name':x['name'],'content':x['content']} for x in docs],top_k);st.caption(f'{len(hits)} results · {ms:.1f} ms · {mode}')
+  hits,ms=retrieve(wid,rq,mode,None,top_k);st.caption(f'{len(hits)} results · {ms:.1f} ms · {mode}')
   for i,h in enumerate(hits,1):
    with st.expander(f"[K{i}] {h['source_name']} · chunk {h.get('chunk_no',0)}"):st.write(h['content']);st.caption(f"Score: {h.get('score','n/a')}")
 with duplicates:
  st.caption('Exact duplicates use SHA-256. Near duplicates use normalized sequence similarity ≥ 92%. Review before deleting anything.')
+ use_emb=st.checkbox('Also group embedding-similar documents (v7.18)',help='Requires an embedding index for this Workspace (Semantic Knowledge page). Catches paraphrases that share little vocabulary.')
+ if use_emb:
+  emb_kind=st.selectbox('Embedding provider kind',['Ollama','OpenAI-compatible'],key='dup-emb-kind');emb_model=st.text_input('Embedding model',placeholder='e.g. nomic-embed-text',key='dup-emb-model')
+  if emb_model:
+   emb_vectors=document_vectors(wid,emb_kind,emb_model)
+   if emb_vectors:dupes=duplicate_clusters_with_embeddings(docs,emb_vectors);st.caption(f'Embedding vectors loaded for {len(emb_vectors)} document(s).')
+   else:st.caption('No embedding vectors found for that provider/model yet — build the semantic index first.')
  if not dupes:st.success('No exact or near-duplicate groups detected.')
  for gi,group in enumerate(dupes,1):
   with st.expander(f"Duplicate group {gi} · {len(group)} documents"):
@@ -63,9 +71,30 @@ with index_health:
    h=fingerprint(doc['content']);run("INSERT INTO knowledge_catalog_v712(knowledge_id,workspace_id,content_hash,status,indexed_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(knowledge_id) DO UPDATE SET content_hash=excluded.content_hash,status='indexed',indexed_at=excluded.indexed_at,error_message=NULL,updated_at=excluded.updated_at",(doc['id'],wid,h,'indexed',now(),now(),now()));run('INSERT INTO knowledge_workflow_log_v715(workspace_id,knowledge_id,action,details_json,created_at) VALUES(?,?,?,?,?)',(wid,doc['id'],'catalog_refresh','{}',now()));bar.progress(n/max(len(targets),1),text=f'Refreshed {n}/{len(targets)}')
   st.success(f'Refreshed {len(targets)} document(s).');st.rerun()
  if st.button('Rebuild FTS5 index'):st.success('FTS5 index rebuilt.') if rebuild_workspace(wid) else st.error('FTS5 unavailable.')
- archived=rows('SELECT id,original_knowledge_id,name,reason,archived_at FROM knowledge_archive_v7151 WHERE workspace_id=? ORDER BY id DESC LIMIT 100',(wid,));
+ st.divider();st.write('**Background indexing (v7.18)** — jobs run in a background thread so this page stays responsive; refresh to see progress.')
+ job_kind=st.selectbox('Job kind',['fts-rebuild','catalog-refresh','embed-index'],key='job-kind')
+ if job_kind=='embed-index':
+  emb_job_kind=st.selectbox('Embedding provider kind',['Ollama','OpenAI-compatible'],key='job-emb-kind');emb_job_model=st.text_input('Embedding model',placeholder='e.g. nomic-embed-text',key='job-emb-model')
+ if st.button('Start background job',type='primary'):
+  if job_kind=='embed-index':
+   if not emb_job_model:st.error('Enter an embedding model first.')
+   else:
+    job_cfg=load_config();job_pc=job_cfg.get('providers',{})
+    if emb_job_kind=='Ollama':job_base=job_pc.get('Direct Ollama',{}).get('base_url','http://localhost:11434');job_key=''
+    else:job_base=job_pc.get('OpenAI',{}).get('base_url','https://api.openai.com/v1');import keyring as _kr;job_key=_kr.get_password('PeaBoxStreamlitLLM','OpenAI') or ''
+    job_id=start_background_job(wid,'embed-index',{'provider':emb_job_kind,'model':emb_job_model,'base_url':job_base},api_key=job_key);st.success(f'Embedding job #{job_id} started in background.')
+  else:
+   job_id=start_background_job(wid,job_kind);st.success(f'Job #{job_id} ({job_kind}) started in background.')
+ jobs=list_jobs(wid,10)
+ if jobs:st.dataframe([{k:v for k,v in j.items() if k!='detail_json'} for j in jobs],use_container_width=True,hide_index=True)
+ if st.button('Refresh job status'):st.rerun()
+ archived=list_archived(wid)
  if archived:
-  with st.expander(f'Archived duplicates ({len(archived)})'):st.dataframe(archived,use_container_width=True,hide_index=True)
+  with st.expander(f'Archived duplicates ({len(archived)}) — restore v7.18'):
+   st.dataframe([{k:v for k,v in x.items() if k!='content'} for x in archived],use_container_width=True,hide_index=True)
+   for arch in archived:
+    if st.button(f"Restore '{arch['name']}'",key=f"restore-{arch['id']}"):
+     new_id=restore_archived(arch['id']);rebuild_workspace(wid);st.success(f"Restored as document #{new_id} and FTS index rebuilt.");st.rerun()
  logs=rows('SELECT * FROM knowledge_workflow_log_v715 WHERE workspace_id=? ORDER BY id DESC LIMIT 25',(wid,));
  if logs:st.dataframe(logs,use_container_width=True,hide_index=True)
 with settings:

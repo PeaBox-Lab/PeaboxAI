@@ -146,3 +146,6 @@ Provider Intelligence: capability discovery, health history, exact tokenizers an
 
 ## v7.17.0
 Research Projects: persistent project-scoped research with evidence maps, source-quality scoring, follow-up queries and Knowledge promotion, completing the v7.17 roadmap item.
+
+## v7.18.0
+Knowledge Scaling: FTS-first retrieval, background index jobs, archive restore UI and embedding-backed duplicate detection.

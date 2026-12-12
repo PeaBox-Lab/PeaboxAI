@@ -1,6 +1,12 @@
 
-# PeaBox AI Workbench v7.17.0
+# PeaBox AI Workbench v7.18.0
 A local-first, multi-provider Streamlit AI workbench for local, remote and cloud LLMs.
+
+## v7.18.0 Knowledge Scaling
+- FTS-first retrieval (full text loads only on keyword fallback)
+- Background indexing jobs: FTS rebuild, catalog refresh, embedding index
+- Archived-duplicate restore from the Knowledge page
+- Embedding-similar duplicate grouping
 
 ## v7.17.0 Research Projects
 - Persistent project-scoped research with saved runs and source passages

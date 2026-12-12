@@ -20,7 +20,7 @@ from storage import (
     load_messages, new_conversation, update_conversation, init_v7, rows, run
 )
 
-st.set_page_config(page_title="PeaBox AI v7.17.0", page_icon="🟣", layout="wide")
+st.set_page_config(page_title="PeaBox AI v7.18.0", page_icon="🟣", layout="wide")
 BOOTSTRAP_STATUS=initialise_database()
 st.markdown("""<style>
 :root{--pb-accent:#7357d9;--pb-soft:rgba(115,87,217,.10);--pb-border:rgba(128,128,128,.18)}
@@ -100,7 +100,7 @@ prompts = rows("SELECT * FROM prompts ORDER BY favorite DESC,title")
 
 with st.sidebar:
     st.markdown('<div class="pb-brand">🟣 PeaBox AI</div>',unsafe_allow_html=True)
-    st.markdown('<div class="pb-version">v7.17.0 · Chat-first</div>',unsafe_allow_html=True)
+    st.markdown('<div class="pb-version">v7.18.0 · Chat-first</div>',unsafe_allow_html=True)
     left,right=st.columns([4,1])
     if left.button("＋ New conversation",type="primary",use_container_width=True):
         st.session_state.conversation_id=new_conversation();st.rerun()
@@ -265,14 +265,17 @@ with chat_tab:
             selected_attachments=[a for a in attachments(st.session_state.conversation_id) if a["included"]]
             combined=user_prompt+"".join(f"\n\n===== ATTACHMENT: {a['name']} =====\n{a['content']}" for a in selected_attachments);images=[]
             rset=rows('SELECT * FROM workspace_retrieval_settings WHERE workspace_id=?',(wid,));rset=rset[0] if rset else {'mode':'fts5','top_k':6,'privacy_mode':'standard'}
-            docs=rows('SELECT name,content FROM knowledge WHERE workspace_id=?',(wid,)) if st.session_state.knowledge_enabled else []
-            hits,_retrieval_ms=hybrid_retrieve(wid,user_prompt,rset.get('mode','fts5'),docs,int(rset.get('top_k',6)))
-            if not hits and kdocs:
-                rebuild_workspace(wid);hits,_retrieval_ms=hybrid_retrieve(wid,user_prompt,rset.get('mode','fts5'),docs,int(rset.get('top_k',6)))
+            hits=[]
+            if st.session_state.knowledge_enabled:
+                hits,_retrieval_ms=hybrid_retrieve(wid,user_prompt,rset.get('mode','fts5'),None,int(rset.get('top_k',6)))
+                if not hits and kdocs:
+                    rebuild_workspace(wid);hits,_retrieval_ms=hybrid_retrieve(wid,user_prompt,rset.get('mode','fts5'),None,int(rset.get('top_k',6)))
             if hits:
                 knowledge_text,knowledge_map=knowledge_pack(hits);knowledge_names=list(dict.fromkeys(h['source_name'] for h in hits))
-            else:
+            elif st.session_state.knowledge_enabled:
                 knowledge_text, knowledge_names = retrieve_knowledge(wid, user_prompt)
+            else:
+                knowledge_text, knowledge_names = "", []
             system_parts = [config.get("app", {}).get("system_prompt", ""), workspace.get("instructions", "")]
             if preset: system_parts.append(preset.get("system_prompt", ""))
             system_prompt = "\n\n".join(x for x in system_parts if x)

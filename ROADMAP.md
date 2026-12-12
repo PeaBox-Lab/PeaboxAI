@@ -11,11 +11,9 @@
   `research_runs_v710` / `research_passages_v711`, evidence maps, source-quality
   scoring, gap-driven follow-ups and one-click Knowledge promotion
   (see RELEASE_NOTES_v7.17.0.md).
-
-## v7.18 Knowledge operations at scale
-True asynchronous/background indexing (from KNOWN_ISSUES_v7.15.1), archived-duplicate
-restore UI, FTS-first retrieval so full document text loads only for hits,
-embedding-backed near-duplicate candidates to replace lexical blocking misses.
+- v7.18.0 Knowledge Scaling — FTS-first retrieval, background index jobs,
+  archived-duplicate restore UI and embedding-backed duplicate grouping
+  (see RELEASE_NOTES_v7.18.0.md).
 
 ## v7.19 Engineering hardening
 Behavioural tests for providers/storage (replacing string-presence assertions),

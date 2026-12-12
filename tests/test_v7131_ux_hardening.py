@@ -7,4 +7,4 @@ def test_simplified_tabs():
 def test_research_intelligence_is_wired():
  r=(R/'pages/5_Research.py').read_text(encoding="utf-8");assert 'plan_queries' in r and 'evidence_gaps' in r and 'claim_map' in r and 'Research intelligence' in r
 def test_ux_docs():
- assert (R/'RELEASE_NOTES_v7.17.0.md').exists() and (R/'help/28_UX_HARDENING.md').exists()
+ assert (R/'RELEASE_NOTES_v7.18.0.md').exists() and (R/'help/28_UX_HARDENING.md').exists()

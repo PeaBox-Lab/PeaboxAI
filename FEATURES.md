@@ -29,3 +29,6 @@ Capability discovery with source/confidence, recorded provider health history an
 
 ## v7.17.0 Research Projects
 Persistent research projects with saved runs and source passages, evidence maps (quality-scored sources, claim support, coverage, gaps), targeted follow-up queries generated from evidence gaps, and one-click promotion of a complete project into Workspace Knowledge.
+
+## v7.18.0 Knowledge Scaling
+FTS-first retrieval, background indexing jobs, archived-duplicate restore, and embedding-similar duplicate grouping in the Knowledge workspace.
