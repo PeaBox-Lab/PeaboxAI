@@ -1,6 +1,13 @@
 
-# PeaBox AI Workbench v7.19.0
+# PeaBox AI Workbench v8.0.0
 A local-first, multi-provider Streamlit AI workbench for local, remote and cloud LLMs.
+
+## v8.0.0 Tool & Plugin Platform
+- Typed tool registry (JSON-Schema contracts) with built-in tools
+- Per-workspace permissions (allow / ask / deny) and an approval queue
+- Sandbox subprocess workers for plugin + calculator tools
+- Plugin SDK: drop files into `tools/plugins/` to register new tools
+- Complete audit trail of every tool call
 
 ## v7.19.0 Engineering Hardening
 - Lazy provider SDK imports (cold `import providers` ~14s → ~0.5s)

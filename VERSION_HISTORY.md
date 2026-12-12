@@ -152,3 +152,6 @@ Knowledge Scaling: FTS-first retrieval, background index jobs, archive restore U
 
 ## v7.19.0
 Engineering Hardening: lazy SDK imports, unified provider builders, single-source VERSION, behavioural tests, dependency bounds with pip-audit CI, and staged ruff cleanup.
+
+## v8.0.0
+Tool & Plugin Platform: typed registry, scoped permissions, approvals, sandbox workers, plugin SDK and auditing — completing the original platform roadmap.

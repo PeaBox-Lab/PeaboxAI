@@ -6,4 +6,4 @@ eight files (the pre-v7.19 arrangement). Bump only this file per release.
 """
 from __future__ import annotations
 
-VERSION = "7.19.0"
+VERSION = "8.0.0"

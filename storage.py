@@ -5,7 +5,11 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
-APP_DIR = Path.home() / ".peabox_streamlit_llm"
+import os
+
+# PEABOX_APP_DIR override (v8.0.0): lets sandbox workers and tests point at an
+# isolated profile instead of the real home directory. Unset = historical path.
+APP_DIR = Path(os.environ["PEABOX_APP_DIR"]) if os.environ.get("PEABOX_APP_DIR") else Path.home() / ".peabox_streamlit_llm"
 APP_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = APP_DIR / "workbench.db"
 CONFIG_PATH = APP_DIR / "config.json"

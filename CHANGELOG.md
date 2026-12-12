@@ -159,3 +159,9 @@ This log consolidates the known evolution of the PeaBox Streamlit LLM Workbench 
 
 ## v7.19.0: Engineering Hardening
 - Lazy OpenAI/Anthropic SDK imports (providers import ~14s -> ~0.5s cold), unified request builders (_ollama_request/_anthropic_request/_openai_request) across chat/stream/events, single-source VERSION in version.py with tests importing it, behavioural provider/storage tests, upper-bounded requirements + hard pip-audit CI job, F401 added to the ruff gate (40 unused imports removed), foldercontext.py moved to tools/.
+
+## v8.0.0: Tool & Plugin Platform
+- Typed Tool Registry (JSON-Schema arguments, risk levels) with built-ins: text_stats, text_transform, json_pretty, hash_text, calculator, knowledge_search.
+- Per-workspace scoped permissions (allow/ask/deny, safe defaults), approval queue, and complete audit logging (tools_audit_v80).
+- Sandbox subprocess workers (tool_sandbox) with timeouts, env whitelisting and output caps for the calculator and all plugin tools; AST-whitelist calculator (no eval).
+- Plugin SDK: tools/plugins/*.py register(registry) files, failure-isolated loading, persistent enable/disable, example plugin included. New Tools Platform page (registry, runner, approvals, audit, plugins), linked from Chat Advanced and Apps & Tools.

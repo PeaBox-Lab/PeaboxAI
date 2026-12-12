@@ -35,3 +35,6 @@ FTS-first retrieval, background indexing jobs, archived-duplicate restore, and e
 
 ## v7.19.0 Engineering Hardening
 Lazy provider SDK imports, unified provider request builders, single-source versioning, behavioural tests, bounded dependencies with pip-audit gating, and expanded lint gates.
+
+## v8.0.0 Tool & Plugin Platform
+Typed tool registry with JSON-Schema contracts, per-workspace permissions and approvals, sandbox subprocess execution, a plugin SDK with/example plugin, and full tool-call auditing via the Tools Platform page.

@@ -20,13 +20,19 @@
   bounded requirements with a pip-audit CI gate, F401 ruff gate,
   `foldercontext.py` moved to `tools/` (see RELEASE_NOTES_v7.19.0.md).
 
-Remaining hardening debt (post-v7.19): migrate legacy string-presence tests to
-behavioural ones, unify provider *transport* handling (not just request
-building), and widen the ruff gate beyond fatal rules + F401.
+- v8.0.0 Tool & Plugin Platform — typed tool registry with JSON-Schema
+  contracts, per-workspace permissions, approval queue, sandbox subprocess
+  workers, plugin SDK (`tools/plugins/`) and full audit trail
+  (see RELEASE_NOTES_v8.0.0.md).
 
-## v8.0 Tool & Plugin Platform
-Typed Tool Registry, scoped permissions, sandbox workers, approvals, plugin SDK
-and auditing — carried over from the original platform roadmap.
+## Beyond v8.0
+- v8.1 Chat tool-calling: let models invoke permitted tools mid-conversation
+  (OpenAI/Ollama tool formats over the existing streaming paths), with the
+  same permission/approval/audit governance.
+- Persistent sandbox worker pool to remove per-call interpreter startup.
+- Remaining hardening debt: migrate legacy string-presence tests to
+  behavioural ones, unify provider *transport* handling (not just request
+  building), widen the ruff gate beyond fatal rules + F401.
 
 ## Historical milestones
 v7.9.9 release hardening. v7.10.0 integrated browser research. v7.11.0 Research

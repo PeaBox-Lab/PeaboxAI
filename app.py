@@ -220,6 +220,9 @@ with controls_tab:
     if a.button("Rename", use_container_width=True): update_conversation(st.session_state.conversation_id, title=title); st.rerun()
     if b.button("Delete", use_container_width=True):
         delete_conversation(st.session_state.conversation_id); st.session_state.conversation_id = new_conversation(); st.rerun()
+    st.divider();st.subheader("Tools platform (v8.0)")
+    st.caption("Typed tools with per-workspace permissions, approvals, sandbox execution and auditing.")
+    st.page_link("pages/19_Tools_Platform.py",label="Open Tools Platform",icon="🧰")
 
 with chat_tab:
     messages = load_messages(st.session_state.conversation_id)

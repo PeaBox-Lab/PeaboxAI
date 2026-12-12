@@ -3,7 +3,7 @@
 # so no package build is declared; this file only pins tool behaviour.
 [project]
 name = "peabox-ai-workbench"
-version = "7.19.0"
+version = "8.0.0"
 description = "Local-first, multi-provider Streamlit AI workbench"
 requires-python = ">=3.11"
 
